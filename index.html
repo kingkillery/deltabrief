@@ -1,0 +1,2618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none';">
+<meta name="description" content="100% offline, zero-upload before/after change auditor for DOCX, XLSX, CSV, Markdown, and text. Catch silent AI edits, polarity flips, Excel formula overwrites, and equal-total swaps.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DeltaBrief — Offline Before/After Change Auditor">
+<meta property="og:description" content="Audit PDF, DOCX, XLSX, CSV, and Markdown changes locally in your browser with zero uploads (connect-src 'none'). Try free; $7 one-time full offline edition.">
+<meta property="og:image" content="./og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DeltaBrief — Offline Before/After Change Auditor">
+<meta name="twitter:description" content="Catch silent AI edits, polarity flips, Excel formula overwrites, and equal-total swaps 100% offline. $7 one-time.">
+<meta name="twitter:image" content="./og-cover.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='34' fill='white'%3E%CE%94%3C/text%3E%3C/svg%3E">
+<title>DeltaBrief — Free Preview (Zero-Upload Change Auditor)</title>
+<style>
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
+  --border: #e2e8f0; --accent: #0f766e; --accent-soft: #ccfbf1;
+  --danger: #b91c1c; --danger-bg: #fee2e2; --warn: #b45309; --warn-bg: #fef3c7;
+  --ok: #15803d; --ok-bg: #dcfce7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg); color: var(--ink); line-height: 1.5;
+}
+.wrap { max-width: 1140px; margin: 0 auto; padding: 20px 16px 64px; }
+header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+  gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+}
+h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 680px; }
+.badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pill {
+  font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+  background: #e2e8f0; color: #1e293b;
+}
+.pill-ed { #fef3c7;color:#92400e;border:1px solid #f59e0b; }
+.pill-priv { background: #e0f2fe; color: #075985; border: 1px solid #38bdf8; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px;
+}
+button, select {
+  font: inherit; font-size: 13px; border-radius: 8px; padding: 8px 12px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+button.primary:hover { filter: brightness(1.06); }
+button.secondary:hover { background: #f1f5f9; }
+button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+@media (max-width: 780px) { .grid2 { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+}
+.card h2 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.file-meta { font-size: 12px; color: var(--muted); font-weight: 500; word-break: break-word; }
+.dropzone {
+  border: 2px dashed #cbd5e1; border-radius: 10px; padding: 12px; text-align: center;
+  background: #f8fafc; margin-bottom: 10px; transition: border-color .15s, background .15s;
+}
+.dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+.dropzone input[type=file] { max-width: 100%; font-size: 12px; }
+textarea {
+  width: 100%; min-height: 120px; border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; resize: vertical; color: var(--ink);
+}
+
+.controls-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.kpi span { display: block; font-size: 12px; color: var(--muted); }
+.kpi b { font-size: 22px; }
+.kpi.danger { border-color: #fca5a5; background: #fff5f5; }
+.kpi.danger b { color: var(--danger); }
+
+.banner {
+  padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 13.5px;
+}
+.banner.warn { background: var(--warn-bg); border: 1px solid #f59e0b; color: #78350f; }
+.banner.info { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; }
+.banner.err { background: var(--danger-bg); border: 1px solid #f87171; color: #7f1d1d; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.filter-btn { font-size: 12px; padding: 5px 10px; border-radius: 999px; }
+
+.change-list { display: flex; flex-direction: column; gap: 10px; }
+.change-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  overflow-x: auto;
+}
+.change-card.hi { border-left: 4px solid var(--danger); }
+.change-head {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; font-size: 13px;
+}
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+  text-transform: uppercase;
+}
+.tag-mod { background: #e0e7ff; color: #3730a3; }
+.tag-add { background: var(--ok-bg); color: var(--ok); }
+.tag-rem { background: var(--danger-bg); color: var(--danger); }
+.tag-risk { background: var(--danger-bg); color: var(--danger); }
+.tag-med { background: var(--warn-bg); color: var(--warn); }
+
+.diff-body { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+del { background: #fee2e2; color: #991b1b; text-decoration: line-through; padding: 0 2px; border-radius: 3px; }
+ins { background: #dcfce7; color: #166534; text-decoration: none; padding: 0 2px; border-radius: 3px; font-weight: 500; }
+.side-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 640px) { .side-grid { grid-template-columns: 1fr; } }
+.side-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+
+table.diff-tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+table.diff-tbl th, table.diff-tbl td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; word-break: break-word; }
+table.diff-tbl th { background: #f1f5f9; }
+
+.upgrade-box {
+  margin-top: 16px; padding: 16px; border-radius: 12px;
+  background: #f0fdfa; border: 1px solid #5eead4; color: #134e4a;
+}
+.upgrade-box h3 { margin: 0 0 6px; font-size: 16px; }
+.upgrade-box p { margin: 0 0 8px; font-size: 13.5px; }
+.note-foot { margin-top: 22px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+.hidden { display: none !important; }
+
+.hero-cta { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; align-items:center; }
+.btn-link {
+  display:inline-block; text-decoration:none; font-size:13.5px; font-weight:600;
+  padding:9px 14px; border-radius:8px; border:1px solid var(--border);
+  background:var(--surface); color:var(--ink); cursor:pointer;
+}
+.btn-link.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn-link.solana { background:#0f172a; border-color:#0f172a; color:#fff; }
+.btn-link.disabled { opacity:0.55; pointer-events:none; }
+.buy-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+@media (max-width:740px) { .buy-grid { grid-template-columns:1fr; } }
+.buy-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px; }
+.buy-card h3 { margin:0 0 6px; font-size:16px; }
+.buy-card p { margin:0 0 10px; font-size:13.5px; color:var(--muted); }
+.mono-box {
+  background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:8px 10px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px;
+  word-break:break-all; margin:8px 0;
+}
+.compare-sec { margin-top:24px; }
+.compare-sec h2 { font-size:17px; margin:0 0 10px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>DeltaBrief</h1>
+      <p class="sub">Offline, zero-upload before/after change auditor for PDF (selectable text), DOCX, XLSX, CSV, Markdown, and plain text. Built to catch silent AI edits, polarity flips, formula overwrites, and equal-total spreadsheet swaps.</p>
+    </div>
+    <div class="badges">
+      <span class="pill pill-ed" id="editionBadge">Free Preview</span>
+      <span class="pill pill-priv">100% Local &bull; 0 Bytes Uploaded</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button type="button" class="secondary" id="btnDemoContract">Demo: AI-Edited Contract</button>
+    <button type="button" class="secondary" id="btnDemoSheet">Demo: Spreadsheet Swap &amp; Formula Trap</button>
+    <button type="button" class="secondary" id="btnClear">Clear</button>
+    <span style="flex:1"></span>
+    <button type="button" class="primary" id="btnRun">Audit Changes</button>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2><span>Original (Before)</span><span class="file-meta" id="metaA">Paste text or choose file</span></h2>
+      <div class="dropzone" id="dropA">
+        <input type="file" id="fileA" aria-label="Original file" accept=".pdf,.docx,.xlsx,.csv,.tsv,.txt,.md,.markdown">
+      </div>
+      <textarea id="textA" aria-label="Original text" placeholder="Paste original document or CSV here, or pick a .pdf / .docx / .xlsx / .csv / .md / .txt file above..."></textarea>
+    </section>
+
+    <section class="card">
+      <h2><span>Revised (After)</span><span class="file-meta" id="metaB">Paste text or choose file</span></h2>
+      <div class="dropzone" id="dropB">
+        <input type="file" id="fileB" aria-label="Revised file" accept=".pdf,.docx,.xlsx,.csv,.tsv,.txt,.md,.markdown">
+      </div>
+      <textarea id="textB" aria-label="Revised text" placeholder="Paste revised / AI-edited document or CSV here, or pick a file above..."></textarea>
+    </section>
+  </div>
+
+  <div id="errorBox" class="banner err hidden" role="alert"></div>
+
+  <section id="resultsSection" class="hidden">
+    <div class="controls-bar">
+      <div class="toolbar" style="margin:0" id="tableControls">
+        <label for="sheetSelect" class="hidden" id="sheetLabel">Sheet:
+          <select id="sheetSelect"></select>
+        </label>
+        <label for="keySelect" class="hidden" id="keyLabel">Match rows by:
+          <select id="keySelect"></select>
+        </label>
+        <button type="button" class="secondary hidden" id="btnToggleView">View: Inline Redline</button>
+      </div>
+      <div class="toolbar" style="margin:0" id="exportControls">
+        <button type="button" class="secondary" id="btnExpHtml">Export Audit HTML</button>
+        <button type="button" class="secondary" id="btnExpMd">Export Markdown</button>
+        <button type="button" class="secondary" id="btnExpCsv">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpiRow"></div>
+    <div id="alertBanners"></div>
+    <div class="filters" id="filterRow"></div>
+    <div class="change-list" id="changeList"></div>
+
+    <div id="upgradeBox" class="upgrade-box hidden">
+      <h3>Unlock DeltaBrief Full Offline Edition — $7 One-Time</h3>
+      <p id="upgradeMsg">Free Preview shows full Risk Radar KPIs, equal-total swap alerts, duplicate-key warnings, and the first 5 changes. Full Edition unlocks unlimited rows/changes, multi-sheet XLSX comparison, and printable Audit HTML, Markdown, and CSV exports in one permanent offline file.</p>
+      <div class="hero-cta">
+        <a id="upGumroad" class="btn-link primary" href="#checkout">Buy on Gumroad ($7)</a>
+        <a id="upSolana" class="btn-link solana" href="#checkout">Pay with Solana USDC ($7)</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="checkout" class="compare-sec">
+    <h2>Get DeltaBrief Full Offline Edition ($7 One-Time, No Subscription)</h2>
+    <div class="buy-grid">
+      <div class="buy-card">
+        <h3>Option 1: Card / PayPal (Gumroad)</h3>
+        <p>Instant download of <code>DeltaBrief-Package.zip</code> (permanent single-file <code>DeltaBrief-Full.html</code> + quick-start guide + sample DOCX/XLSX/CSV files).</p>
+        <a id="btnBuyGumroad" class="btn-link primary disabled" href="#checkout" target="_blank" rel="noopener">Gumroad link pending launch wiring</a>
+      </div>
+      <div class="buy-card">
+        <h3>Option 2: Solana USDC ($7 USDC)</h3>
+        <p>Pay 7 USDC directly on Solana (Circle USDC mint <code>EPjFWdd5...TDt1v</code>). Works with Phantom, Solflare, Backpack, or any Solana Pay wallet.</p>
+        <div id="solPendingNote" class="mono-box">Solana USDC checkout link / address pending launch wiring.</div>
+        <div id="solActiveBox" class="hidden">
+          <div class="hero-cta" style="margin-top:0;margin-bottom:8px;">
+            <a id="btnBuySolana" class="btn-link solana" href="#checkout" target="_blank" rel="noopener">Pay 7 USDC on Solana</a>
+            <button type="button" class="secondary" id="btnCopySolAddr">Copy Address</button>
+          </div>
+          <div id="solQrWrap" class="hidden" style="margin:10px 0;"><div id="solQrSvg" style="display:inline-block;padding:8px;background:#fff;border:1px solid var(--border);border-radius:10px;"></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Scan with Phantom, Solflare, or Backpack (7 USDC on Solana)</div></div>
+          <div class="mono-box" id="solAddrText"></div>
+          <p id="solFulfillNote" style="font-size:12.5px;margin:4px 0 0;"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="compare-sec">
+    <h2>How DeltaBrief Compares (Honest Scope)</h2>
+    <div class="card" style="overflow-x:auto;">
+      <table class="diff-tbl" style="margin-top:0;">
+        <thead>
+          <tr><th>Feature</th><th>DeltaBrief ($7 once)</th><th>RedlineDiff ($9 / 7 days)</th><th>xlCompare (Free local)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Runs 100% offline (zero uploads)</td><td>Yes (single HTML file, <code>connect-src 'none'</code>)</td><td>Yes (browser local)</td><td>Yes (Windows desktop)</td></tr>
+          <tr><td>PDF + DOCX + XLSX + CSV + MD/TXT in one tool</td><td>Yes (selectable-text PDF; no OCR)</td><td>Yes (includes PDF)</td><td>Excel spreadsheets only</td></tr>
+          <tr><td>AI-Edit Risk Radar (money, polarity, dates, IDs)</td><td>Yes (6 deterministic classes)</td><td>No</td><td>No</td></tr>
+          <tr><td>Excel formula &amp; Equal-Total Swap alerts</td><td>Yes (shared formulas + equal-sum traps)</td><td>Standard cell diff</td><td>Excel formula diff</td></tr>
+          <tr><td>Pricing</td><td>$7 one-time permanent file</td><td>$9 per 7-day pass</td><td>Free</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+  <footer class="note-foot">
+    DeltaBrief runs entirely inside your browser via strict zero-network CSP (<code>connect-src 'none'</code>). Heuristic Risk Radar flags money, percentages, dates/deadlines, legal/polarity terms, numbers, emails/URLs/IDs, and Excel formulas to aid review — it is not legal or accounting advice.
+  </footer>
+</div>
+
+<script>
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.DeltaBriefCore = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  // ---------------- Utilities ----------------
+
+  function stripBom(str) {
+    return str && str.charCodeAt(0) === 0xfeff ? str.slice(1) : (str || '');
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function unescapeXml(str) {
+    return String(str || '')
+      .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+        const cp = parseInt(hex, 16);
+        return Number.isFinite(cp) ? String.fromCodePoint(cp) : '';
+      })
+      .replace(/&#(\d+);/g, (_, dec) => {
+        const cp = parseInt(dec, 10);
+        return Number.isFinite(cp) ? String.fromCodePoint(cp) : '';
+      })
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, '&');
+  }
+
+  function csvCell(val) {
+    const s = String(val == null ? '' : val);
+    if (/[",\r\n]/.test(s)) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function parseNumberStrict(raw) {
+    if (raw == null) return null;
+    const s = String(raw).trim();
+    if (!s) return null;
+    // Handle accounting negatives like ($1,234.50) or -$1,234.50 or 1,234.50%
+    let neg = false;
+    let body = s;
+    if (/^\(.*\)$/.test(body)) {
+      neg = true;
+      body = body.slice(1, -1).trim();
+    }
+    if (body.startsWith('-')) {
+      neg = !neg;
+      body = body.slice(1).trim();
+    } else if (body.startsWith('+')) {
+      body = body.slice(1).trim();
+    }
+    const isPct = body.endsWith('%');
+    if (isPct) body = body.slice(0, -1).trim();
+    body = body.replace(/^[$€£¥]\s*/, '').replace(/\s*(USD|EUR|GBP|USDC)$/i, '').replace(/,/g, '');
+    if (!/^\d+(\.\d+)?$/.test(body)) return null;
+    let n = Number(body);
+    if (!Number.isFinite(n)) return null;
+    if (neg) n = -n;
+    if (isPct) n = n / 100;
+    return n;
+  }
+
+  // ---------------- Zero-Dependency ZIP Reader ----------------
+
+  async function inflateRawBytes(compressed) {
+    if (typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(compressed);
+      writer.close();
+      const resp = new Response(ds.readable);
+      const ab = await resp.arrayBuffer();
+      return new Uint8Array(ab);
+    }
+    if (typeof require === 'function') {
+      const zlib = require('zlib');
+      return new Uint8Array(zlib.inflateRawSync(Buffer.from(compressed)));
+    }
+    throw new Error('Deflate decompression unavailable in this runtime.');
+  }
+
+  async function inflateZlibBytes(compressed) {
+    if (typeof DecompressionStream !== 'undefined') {
+      for (const fmt of ['deflate', 'deflate-raw']) {
+        try {
+          const ds = new DecompressionStream(fmt);
+          const writer = ds.writable.getWriter();
+          writer.write(compressed);
+          writer.close();
+          const resp = new Response(ds.readable);
+          const ab = await resp.arrayBuffer();
+          return new Uint8Array(ab);
+        } catch (_) {
+          // Try fallback format
+        }
+      }
+      throw new Error('Could not inflate PDF FlateDecode stream.');
+    }
+    if (typeof require === 'function') {
+      const zlib = require('zlib');
+      try {
+        return new Uint8Array(zlib.inflateSync(Buffer.from(compressed)));
+      } catch (_) {
+        return new Uint8Array(zlib.inflateRawSync(Buffer.from(compressed)));
+      }
+    }
+    throw new Error('Deflate decompression unavailable in this runtime.');
+  }
+
+  async function readZipEntries(arrayBuffer) {
+    const bytes = arrayBuffer instanceof Uint8Array ? arrayBuffer : new Uint8Array(arrayBuffer);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    // Find End of Central Directory (EOCD) signature 0x06054b50 from end
+    let eocdOffset = -1;
+    const minOffset = Math.max(0, bytes.length - 65557);
+    for (let i = bytes.length - 22; i >= minOffset; i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset < 0) {
+      throw new Error('Invalid ZIP/Office archive: End of Central Directory not found.');
+    }
+    const entryCount = view.getUint16(eocdOffset + 10, true);
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+    const decoder = new TextDecoder('utf-8');
+    const entries = new Map();
+
+    let ptr = cdOffset;
+    for (let idx = 0; idx < entryCount; idx++) {
+      if (ptr + 46 > bytes.length || view.getUint32(ptr, true) !== 0x02014b50) {
+        throw new Error('Corrupt ZIP central directory header.');
+      }
+      const method = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localHeaderOffset = view.getUint32(ptr + 42, true);
+      const name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen)).replace(/\\/g, '/');
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      if (localHeaderOffset + 30 > bytes.length || view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
+        continue;
+      }
+      const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+      const slice = bytes.subarray(dataStart, dataStart + compSize);
+      entries.set(name, { name, method, slice });
+    }
+
+    async function getText(path) {
+      const e = entries.get(path);
+      if (!e) return null;
+      let raw;
+      if (e.method === 0) raw = e.slice;
+      else if (e.method === 8) raw = await inflateRawBytes(e.slice);
+      else throw new Error('Unsupported ZIP compression method: ' + e.method);
+      return stripBom(decoder.decode(raw));
+    }
+
+    return { entries, getText };
+  }
+
+  // ---------------- DOCX Parser ----------------
+
+  function extractDocxParagraphText(pXml) {
+    // Preserve tabs, line breaks, and text runs inside a <w:p> element
+    const out = [];
+    const tokenRe = /<w:t(?:\s+[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\s*\/>|<w:br(?:\s+[^>]*)?\/>|<w:cr\s*\/>/g;
+    let m;
+    while ((m = tokenRe.exec(pXml)) !== null) {
+      if (m[1] !== undefined) {
+        out.push(unescapeXml(m[1]));
+      } else if (m[0].startsWith('<w:tab')) {
+        out.push('\t');
+      } else {
+        out.push('\n');
+      }
+    }
+    return out.join('').replace(/[ \t]+\n/g, '\n').trim();
+  }
+
+  function parseDocxXml(docXml) {
+    // Extract top-level body blocks: paragraphs and tables in document order
+    const bodyMatch = docXml.match(/<w:body[^>]*>([\s\S]*?)<\/w:body>/);
+    const body = bodyMatch ? bodyMatch[1] : docXml;
+    const lines = [];
+
+    // Walk top-level <w:p> and <w:tbl> blocks without nesting confusion
+    let pos = 0;
+    while (pos < body.length) {
+      const nextP = body.indexOf('<w:p', pos);
+      const nextTbl = body.indexOf('<w:tbl', pos);
+      let pick = -1;
+      let kind = '';
+      if (nextP !== -1 && (nextTbl === -1 || nextP < nextTbl)) {
+        pick = nextP;
+        kind = 'p';
+      } else if (nextTbl !== -1) {
+        pick = nextTbl;
+        kind = 'tbl';
+      } else {
+        break;
+      }
+
+      if (kind === 'p') {
+        // Ensure tag boundary (<w:p> or <w:p ...>, not <w:pPr>)
+        const ch = body[pick + 4];
+        if (ch !== '>' && ch !== ' ' && ch !== '/') {
+          pos = pick + 4;
+          continue;
+        }
+        const closeIdx = body.indexOf('</w:p>', pick);
+        const selfCloseIdx = body.indexOf('/>', pick);
+        const gtIdx = body.indexOf('>', pick);
+        if (selfCloseIdx !== -1 && selfCloseIdx === gtIdx - 1) {
+          pos = gtIdx + 1;
+          continue;
+        }
+        if (closeIdx === -1) break;
+        const chunk = body.slice(pick, closeIdx + 6);
+        const txt = extractDocxParagraphText(chunk);
+        if (txt) lines.push(txt);
+        pos = closeIdx + 6;
+      } else {
+        const ch = body[pick + 6];
+        if (ch !== '>' && ch !== ' ') {
+          pos = pick + 6;
+          continue;
+        }
+        // Handle nested tables safely by counting depth
+        let depth = 1;
+        let scan = pick + 6;
+        while (depth > 0 && scan < body.length) {
+          const openNext = body.indexOf('<w:tbl', scan);
+          const closeNext = body.indexOf('</w:tbl>', scan);
+          if (closeNext === -1) {
+            scan = body.length;
+            break;
+          }
+          if (openNext !== -1 && openNext < closeNext && (body[openNext + 6] === '>' || body[openNext + 6] === ' ')) {
+            depth++;
+            scan = openNext + 6;
+          } else {
+            depth--;
+            scan = closeNext + 8;
+          }
+        }
+        const tblXml = body.slice(pick, scan);
+        const rowRe = /<w:tr(?:\s+[^>]*)?>([\s\S]*?)<\/w:tr>/g;
+        let rm;
+        while ((rm = rowRe.exec(tblXml)) !== null) {
+          const cells = [];
+          const cellRe = /<w:tc(?:\s+[^>]*)?>([\s\S]*?)<\/w:tc>/g;
+          let cm;
+          while ((cm = cellRe.exec(rm[1])) !== null) {
+            const cellParas = [];
+            const cpRe = /<w:p(?:\s+[^>]*)?>([\s\S]*?)<\/w:p>/g;
+            let pm;
+            while ((pm = cpRe.exec(cm[1])) !== null) {
+              const pt = extractDocxParagraphText(pm[0]);
+              if (pt) cellParas.push(pt);
+            }
+            cells.push(cellParas.join(' '));
+          }
+          if (cells.some(c => c.length > 0)) {
+            lines.push('| ' + cells.join(' | ') + ' |');
+          }
+        }
+        pos = scan;
+      }
+    }
+    return lines.join('\n\n');
+  }
+
+  async function parseDocx(arrayBuffer) {
+    const zip = await readZipEntries(arrayBuffer);
+    const docXml = await zip.getText('word/document.xml');
+    if (!docXml) {
+      throw new Error('Not a valid .docx file: word/document.xml missing.');
+    }
+    const text = parseDocxXml(docXml);
+    return { kind: 'document', format: 'docx', text };
+  }
+
+  // ---------------- XLSX Parser ----------------
+
+  function colLettersToIndex(letters) {
+    let idx = 0;
+    const up = letters.toUpperCase();
+    for (let i = 0; i < up.length; i++) {
+      idx = idx * 26 + (up.charCodeAt(i) - 64);
+    }
+    return idx - 1;
+  }
+
+  function indexToColLetters(idx) {
+    let n = idx + 1;
+    let out = '';
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      out = String.fromCharCode(65 + rem) + out;
+      n = Math.floor((n - 1) / 26);
+    }
+    return out;
+  }
+
+  function shiftFormula(formula, dRow, dCol) {
+    if (!formula || (dRow === 0 && dCol === 0)) return formula;
+    return formula.replace(/(\$?)([A-Za-z]{1,3})(\$?)(\d+)/g, (match, absC, colStr, absR, rowStr, offset, full) => {
+      if (offset > 0 && /[A-Za-z0-9_!]/.test(full[offset - 1])) return match;
+      const endIdx = offset + match.length;
+      if (endIdx < full.length && /[A-Za-z0-9_(]/.test(full[endIdx])) return match;
+      const newCol = absC ? colStr : indexToColLetters(Math.max(0, colLettersToIndex(colStr) + dCol));
+      const newRow = absR ? rowStr : String(Math.max(1, parseInt(rowStr, 10) + dRow));
+      return absC + newCol + absR + newRow;
+    });
+  }
+
+  function parseSharedStringsXml(xml) {
+    const strings = [];
+    if (!xml) return strings;
+    const siRe = /<si(?:\s+[^>]*)?>([\s\S]*?)<\/si>/g;
+    let m;
+    while ((m = siRe.exec(xml)) !== null) {
+      const parts = [];
+      const tRe = /<t(?:\s+[^>]*)?>([\s\S]*?)<\/t>/g;
+      let tm;
+      while ((tm = tRe.exec(m[1])) !== null) {
+        parts.push(unescapeXml(tm[1]));
+      }
+      strings.push(parts.join(''));
+    }
+    return strings;
+  }
+
+  function parseWorksheetXml(sheetXml, sharedStrings) {
+    const rows = [];
+    const formulas = [];
+    const sheetRows = [];
+    const sharedFormulas = new Map();
+    let maxCol = 0;
+    const rowRe = /<row\b([^>]*)>([\s\S]*?)<\/row>/g;
+    let rm;
+    let seqRow = 0;
+    while ((rm = rowRe.exec(sheetXml)) !== null) {
+      seqRow++;
+      const rowNumM = (rm[1] || '').match(/\br="(\d+)"/);
+      const rowNum = rowNumM ? parseInt(rowNumM[1], 10) : seqRow;
+      const rowVals = [];
+      const rowForms = [];
+      let fallbackCol = 0;
+      const cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+      let cm;
+      while ((cm = cellRe.exec(rm[2])) !== null) {
+        const attrs = cm[1] || '';
+        const inner = cm[2] || '';
+        const refMatch = attrs.match(/\br="([A-Za-z]+)\d+"/);
+        const colIdx = refMatch ? colLettersToIndex(refMatch[1]) : fallbackCol;
+        fallbackCol = colIdx + 1;
+        if (colIdx + 1 > maxCol) maxCol = colIdx + 1;
+
+        const typeMatch = attrs.match(/\bt="([^"]+)"/);
+        const cellType = typeMatch ? typeMatch[1] : '';
+        const fMatch = inner.match(/<f([^>]*?)(?:\/>|>([\s\S]*?)<\/f>)/);
+        let formula = '';
+        if (fMatch) {
+          const fAttrs = fMatch[1] || '';
+          const fBody = fMatch[2] ? unescapeXml(fMatch[2]).trim().replace(/^=/, '') : '';
+          const isShared = /\bt="shared"/.test(fAttrs);
+          const siM = fAttrs.match(/\bsi="(\d+)"/);
+          if (fBody) {
+            formula = '=' + fBody;
+            if (isShared && siM) {
+              sharedFormulas.set(siM[1], { body: fBody, baseRow: rowNum, baseCol: colIdx });
+            }
+          } else if (isShared && siM && sharedFormulas.has(siM[1])) {
+            const master = sharedFormulas.get(siM[1]);
+            formula = '=' + shiftFormula(master.body, rowNum - master.baseRow, colIdx - master.baseCol);
+          }
+        }
+        let val = '';
+
+        if (cellType === 'inlineStr') {
+          const tParts = [];
+          const tRe = /<t(?:\s+[^>]*)?>([\s\S]*?)<\/t>/g;
+          let tm;
+          while ((tm = tRe.exec(inner)) !== null) tParts.push(unescapeXml(tm[1]));
+          val = tParts.join('');
+        } else {
+          const vMatch = inner.match(/<v(?:\s+[^>]*)?>([\s\S]*?)<\/v>/);
+          const rawV = vMatch ? unescapeXml(vMatch[1]) : '';
+          if (cellType === 's') {
+            const sIdx = parseInt(rawV, 10);
+            val = Number.isFinite(sIdx) && sIdx >= 0 && sIdx < sharedStrings.length ? sharedStrings[sIdx] : rawV;
+          } else if (cellType === 'b') {
+            val = rawV === '1' ? 'TRUE' : 'FALSE';
+          } else {
+            val = rawV;
+          }
+        }
+        while (rowVals.length <= colIdx) {
+          rowVals.push('');
+          rowForms.push('');
+        }
+        rowVals[colIdx] = val;
+        rowForms[colIdx] = formula;
+      }
+      rows.push(rowVals);
+      formulas.push(rowForms);
+      sheetRows.push(rowNum);
+    }
+
+    // Pad all rows uniformly to maxCol
+    for (let i = 0; i < rows.length; i++) {
+      while (rows[i].length < maxCol) {
+        rows[i].push('');
+        formulas[i].push('');
+      }
+    }
+    return buildTableFromMatrix(rows, formulas, sheetRows);
+  }
+
+  async function parseXlsx(arrayBuffer) {
+    const zip = await readZipEntries(arrayBuffer);
+    const wbXml = await zip.getText('xl/workbook.xml');
+    if (!wbXml) {
+      throw new Error('Not a valid .xlsx file: xl/workbook.xml missing.');
+    }
+    const relsXml = await zip.getText('xl/_rels/workbook.xml.rels') || '';
+    const relMap = new Map();
+    const relRe = /<Relationship\b[^>]*>/g;
+    let relM;
+    while ((relM = relRe.exec(relsXml)) !== null) {
+      const idM = relM[0].match(/\bId="([^"]+)"/);
+      const tgtM = relM[0].match(/\bTarget="([^"]+)"/);
+      if (idM && tgtM) {
+        let target = tgtM[1].replace(/^\/+/, '');
+        if (!target.startsWith('xl/')) target = 'xl/' + target.replace(/^\.\.\//, '');
+        relMap.set(idM[1], target);
+      }
+    }
+
+    const sharedXml = await zip.getText('xl/sharedStrings.xml');
+    const sharedStrings = parseSharedStringsXml(sharedXml);
+
+    const sheets = [];
+    const sheetRe = /<sheet\b[^>]*>/g;
+    let sm;
+    let seq = 1;
+    while ((sm = sheetRe.exec(wbXml)) !== null) {
+      const nameM = sm[0].match(/\bname="([^"]+)"/);
+      const ridM = sm[0].match(/\br:id="([^"]+)"/);
+      const sheetName = nameM ? unescapeXml(nameM[1]) : 'Sheet' + seq;
+      const targetPath = (ridM && relMap.get(ridM[1])) || ('xl/worksheets/sheet' + seq + '.xml');
+      const sheetXml = await zip.getText(targetPath);
+      if (sheetXml) {
+        const table = parseWorksheetXml(sheetXml, sharedStrings);
+        sheets.push({ name: sheetName, ...table });
+      }
+      seq++;
+    }
+    if (sheets.length === 0) {
+      throw new Error('No readable worksheets found in .xlsx archive.');
+    }
+    return { kind: 'workbook', format: 'xlsx', sheets };
+  }
+
+  // ---------------- CSV / TSV Parser ----------------
+
+  function detectDelimiter(text) {
+    const sampleLines = stripBom(text).split(/\r?\n/).filter(l => l.trim().length > 0).slice(0, 6);
+    const candidates = [',', '\t', ';'];
+    let best = ',';
+    let bestScore = -1;
+    for (const d of candidates) {
+      const counts = sampleLines.map(line => {
+        let inQ = false;
+        let c = 0;
+        for (let i = 0; i < line.length; i++) {
+          if (line[i] === '"') inQ = !inQ;
+          else if (!inQ && line[i] === d) c++;
+        }
+        return c;
+      });
+      const nonZero = counts.filter(c => c > 0);
+      if (nonZero.length === 0) continue;
+      const minC = Math.min(...counts);
+      const maxC = Math.max(...counts);
+      const consistency = minC === maxC ? 10 : 1;
+      const score = consistency * nonZero[0] + nonZero.length;
+      if (score > bestScore) {
+        bestScore = score;
+        best = d;
+      }
+    }
+    return best;
+  }
+
+  function parseCsv(rawText, delimiter) {
+    const text = stripBom(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const sep = delimiter || detectDelimiter(text);
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === sep) {
+          row.push(field);
+          field = '';
+        } else if (ch === '\r') {
+          if (text[i + 1] === '\n') i++;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else if (ch === '\n') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+
+    // Trim trailing completely empty rows
+    while (rows.length > 0 && rows[rows.length - 1].every(c => c.trim() === '')) {
+      rows.pop();
+    }
+    const maxCol = rows.reduce((m, r) => Math.max(m, r.length), 0);
+    for (const r of rows) {
+      while (r.length < maxCol) r.push('');
+    }
+    const formulas = rows.map(r => r.map(() => ''));
+    return { kind: 'table', format: sep === '\t' ? 'tsv' : 'csv', delimiter: sep, ...buildTableFromMatrix(rows, formulas) };
+  }
+
+  function buildTableFromMatrix(matrix, formulaMatrix, sheetRowNums) {
+    if (!matrix || matrix.length === 0) {
+      return { headers: [], rows: [], formulas: [], sheetRows: [] };
+    }
+    // Find first non-empty row as header
+    let headerIdx = 0;
+    while (headerIdx < matrix.length && matrix[headerIdx].every(c => String(c).trim() === '')) {
+      headerIdx++;
+    }
+    if (headerIdx >= matrix.length) {
+      return { headers: [], rows: [], formulas: [], sheetRows: [] };
+    }
+    const rawHeaders = matrix[headerIdx].map((h, i) => {
+      const trimmed = String(h || '').trim();
+      return trimmed || 'Column_' + (i + 1);
+    });
+    // Ensure unique header labels
+    const seen = new Map();
+    const headers = rawHeaders.map(h => {
+      const count = seen.get(h) || 0;
+      seen.set(h, count + 1);
+      return count === 0 ? h : h + ' (' + (count + 1) + ')';
+    });
+    const rows = [];
+    const formulas = [];
+    const sheetRows = [];
+    for (let r = headerIdx + 1; r < matrix.length; r++) {
+      if (matrix[r].every(c => String(c).trim() === '')) continue;
+      rows.push(matrix[r].map(v => String(v == null ? '' : v)));
+      formulas.push((formulaMatrix && formulaMatrix[r]) ? formulaMatrix[r].map(v => String(v || '')) : headers.map(() => ''));
+      sheetRows.push(sheetRowNums && sheetRowNums[r] != null ? sheetRowNums[r] : (r + 1));
+    }
+    return { headers, rows, formulas, sheetRows };
+  }
+
+  function normalizeFormulaForRow(formula, sheetRow) {
+    if (!formula) return '';
+    if (!sheetRow) return formula;
+    // Normalize relative self-row references (e.g. D4 on row 4 -> D{ROW}) while preserving absolute $4 and other-row refs
+    const re = new RegExp('(\\$?[A-Za-z]{1,3})' + String(sheetRow) + '(?!\\d)', 'g');
+    return formula.replace(re, (match, colPart, offset, full) => {
+      if (offset > 0 && /[A-Za-z0-9_$]/.test(full[offset - 1])) return match;
+      return colPart + '{ROW}';
+    });
+  }
+
+  // ---------------- AI-Edit Risk Radar ----------------
+
+  const RISK_PATTERNS = {
+    MONEY: /(?:[$€£¥]\s*\d{1,3}(?:,\d{3})*(?:\.\d+)?|\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\s*(?:USD|EUR|GBP|CAD|AUD|USDC|USDT)\b|\b(?:USD|EUR|GBP|USDC)\s*\d{1,3}(?:,\d{3})*(?:\.\d+)?\b)/gi,
+    PERCENT: /(?:\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?x\b|\b\d+(?:\.\d+)?\s*bps\b)/gi,
+    DATE_DEADLINE: /(?:\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,\s*\d{4})?\b|\bNet\s+\d+\b|\b\d+\s+(?:business\s+|calendar\s+)?(?:hour|hours|day|days|week|weeks|month|months|year|years)\b)/gi,
+    IDENTIFIER: /(?:\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|\bhttps?:\/\/[^\s)>"']+|\b0x[a-fA-F0-9]{8,}\b|\b[A-Z]{2,6}-\d{2,}\b)/g,
+  };
+
+  const POLARITY_TERMS = [
+    'shall not', 'must not', 'may not', 'will not', 'cannot', 'not liable', 'no liability',
+    'non-refundable', 'refundable', 'non-exclusive', 'exclusive', 'irrevocable', 'revocable',
+    'uncapped', 'capped', 'unlimited', 'limited', 'auto-renew', 'automatically renew',
+    'excluding', 'including', 'without', 'except', 'unless', 'waive', 'waives', 'waiver',
+    'indemnify', 'indemnification', 'terminate', 'termination', 'mandatory', 'optional',
+    'sole', 'never', 'shall', 'must', 'may', 'not', 'no'
+  ];
+
+  function extractTokens(text, regex) {
+    const list = [];
+    const re = new RegExp(regex.source, regex.flags);
+    let m;
+    while ((m = re.exec(text || '')) !== null) {
+      list.push(m[0].trim().replace(/\s+/g, ' ').toLowerCase());
+    }
+    return list.sort();
+  }
+
+  function extractStandaloneNumbers(text) {
+    // Remove money, percent, dates, identifiers first so numbers are not double-counted
+    let scrubbed = String(text || '');
+    for (const key of ['IDENTIFIER', 'MONEY', 'PERCENT', 'DATE_DEADLINE']) {
+      scrubbed = scrubbed.replace(new RegExp(RISK_PATTERNS[key].source, RISK_PATTERNS[key].flags), ' ');
+    }
+    const nums = [];
+    const re = /\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b/g;
+    let m;
+    while ((m = re.exec(scrubbed)) !== null) {
+      nums.push(m[0].replace(/,/g, ''));
+    }
+    return nums.sort();
+  }
+
+  function countPolarity(text) {
+    const low = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9-]+/g, ' ') + ' ';
+    const counts = {};
+    for (const term of POLARITY_TERMS) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp('(?<=\\s)' + escaped + '(?=\\s)', 'g');
+      const matches = low.match(re);
+      if (matches && matches.length > 0) {
+        counts[term] = matches.length;
+      }
+    }
+    return counts;
+  }
+
+  function arrayMultisetEqual(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
+  function diffMultiset(beforeArr, afterArr) {
+    const bCounts = new Map();
+    const aCounts = new Map();
+    for (const x of beforeArr) bCounts.set(x, (bCounts.get(x) || 0) + 1);
+    for (const x of afterArr) aCounts.set(x, (aCounts.get(x) || 0) + 1);
+    const removed = [];
+    const added = [];
+    for (const [k, v] of bCounts.entries()) {
+      const av = aCounts.get(k) || 0;
+      if (v > av) removed.push(k);
+    }
+    for (const [k, v] of aCounts.entries()) {
+      const bv = bCounts.get(k) || 0;
+      if (v > bv) added.push(k);
+    }
+    return { removed, added };
+  }
+
+  function analyzeRisks(beforeText, afterText) {
+    const b = String(beforeText == null ? '' : beforeText);
+    const a = String(afterText == null ? '' : afterText);
+    if (b === a) return [];
+    const flags = [];
+
+    const checks = [
+      { code: 'MONEY', severity: 'HIGH', label: 'Money / Currency', regex: RISK_PATTERNS.MONEY },
+      { code: 'DATE_DEADLINE', severity: 'HIGH', label: 'Date / Deadline', regex: RISK_PATTERNS.DATE_DEADLINE },
+      { code: 'IDENTIFIER', severity: 'HIGH', label: 'Email / URL / ID', regex: RISK_PATTERNS.IDENTIFIER },
+      { code: 'PERCENT', severity: 'MEDIUM', label: 'Percent / Multiplier', regex: RISK_PATTERNS.PERCENT },
+    ];
+
+    for (const c of checks) {
+      const bt = extractTokens(b, c.regex);
+      const at = extractTokens(a, c.regex);
+      if (!arrayMultisetEqual(bt, at)) {
+        const d = diffMultiset(bt, at);
+        flags.push({
+          code: c.code,
+          severity: c.severity,
+          label: c.label,
+          removed: d.removed,
+          added: d.added,
+        });
+      }
+    }
+
+    // Polarity / legal obligation shift
+    const bp = countPolarity(b);
+    const ap = countPolarity(a);
+    const polRemoved = [];
+    const polAdded = [];
+    const allPol = new Set([...Object.keys(bp), ...Object.keys(ap)]);
+    for (const term of allPol) {
+      const bv = bp[term] || 0;
+      const av = ap[term] || 0;
+      if (bv > av) polRemoved.push(term);
+      else if (av > bv) polAdded.push(term);
+    }
+    if (polRemoved.length > 0 || polAdded.length > 0) {
+      flags.push({
+        code: 'POLARITY',
+        severity: 'HIGH',
+        label: 'Legal / Polarity Flip',
+        removed: polRemoved.sort(),
+        added: polAdded.sort(),
+      });
+    }
+
+    // Standalone numbers
+    const bn = extractStandaloneNumbers(b);
+    const an = extractStandaloneNumbers(a);
+    if (!arrayMultisetEqual(bn, an)) {
+      const d = diffMultiset(bn, an);
+      flags.push({
+        code: 'NUMBER',
+        severity: 'MEDIUM',
+        label: 'Quantity / Number',
+        removed: d.removed,
+        added: d.added,
+      });
+    }
+
+    return flags;
+  }
+
+  // ---------------- Text / Document Diff ----------------
+
+  function lcsOps(aList, bList) {
+    const n = aList.length;
+    const m = bList.length;
+    // Fast common prefix/suffix trim
+    let prefix = 0;
+    while (prefix < n && prefix < m && aList[prefix] === bList[prefix]) prefix++;
+    let suffix = 0;
+    while (suffix < n - prefix && suffix < m - prefix && aList[n - 1 - suffix] === bList[m - 1 - suffix]) suffix++;
+
+    const aMid = aList.slice(prefix, n - suffix);
+    const bMid = bList.slice(prefix, m - suffix);
+    const ops = [];
+
+    for (let i = 0; i < prefix; i++) ops.push({ type: 'equal', value: aList[i] });
+
+    if (aMid.length * bMid.length <= 250000) {
+      const an = aMid.length;
+      const bm = bMid.length;
+      const dp = new Uint32Array((an + 1) * (bm + 1));
+      const stride = bm + 1;
+      for (let i = an - 1; i >= 0; i--) {
+        for (let j = bm - 1; j >= 0; j--) {
+          if (aMid[i] === bMid[j]) {
+            dp[i * stride + j] = dp[(i + 1) * stride + (j + 1)] + 1;
+          } else {
+            const down = dp[(i + 1) * stride + j];
+            const right = dp[i * stride + (j + 1)];
+            dp[i * stride + j] = down >= right ? down : right;
+          }
+        }
+      }
+      let i = 0;
+      let j = 0;
+      while (i < an && j < bm) {
+        if (aMid[i] === bMid[j]) {
+          ops.push({ type: 'equal', value: aMid[i] });
+          i++;
+          j++;
+        } else if (dp[(i + 1) * stride + j] >= dp[i * stride + (j + 1)]) {
+          ops.push({ type: 'delete', value: aMid[i] });
+          i++;
+        } else {
+          ops.push({ type: 'insert', value: bMid[j] });
+          j++;
+        }
+      }
+      while (i < an) ops.push({ type: 'delete', value: aMid[i++] });
+      while (j < bm) ops.push({ type: 'insert', value: bMid[j++] });
+    } else {
+      // Fallback linear scan for giant documents
+      for (const x of aMid) ops.push({ type: 'delete', value: x });
+      for (const x of bMid) ops.push({ type: 'insert', value: x });
+    }
+
+    for (let i = n - suffix; i < n; i++) ops.push({ type: 'equal', value: aList[i] });
+    return ops;
+  }
+
+  function tokenizeWords(text) {
+    return String(text || '').match(/\s+|[A-Za-z0-9_$€£¥%.,:/@-]+|[^\sA-Za-z0-9_$€£¥%.,:/@-]/g) || [];
+  }
+
+  function splitParagraphs(text) {
+    const clean = stripBom(text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const blocks = clean.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
+    if (blocks.length <= 1 && clean.includes('\n')) {
+      return clean.split('\n').map(b => b.trim()).filter(Boolean);
+    }
+    return blocks;
+  }
+
+  function diffDocuments(beforeText, afterText) {
+    const aParas = splitParagraphs(beforeText);
+    const bParas = splitParagraphs(afterText);
+    const rawOps = lcsOps(aParas, bParas);
+
+    // Pair consecutive delete+insert runs into modified blocks
+    const items = [];
+    let idx = 0;
+    let changeId = 1;
+    let unchangedCount = 0;
+
+    while (idx < rawOps.length) {
+      if (rawOps[idx].type === 'equal') {
+        unchangedCount++;
+        idx++;
+        continue;
+      }
+      const dels = [];
+      const ins = [];
+      while (idx < rawOps.length && rawOps[idx].type !== 'equal') {
+        if (rawOps[idx].type === 'delete') dels.push(rawOps[idx].value);
+        else ins.push(rawOps[idx].value);
+        idx++;
+      }
+      const paired = Math.min(dels.length, ins.length);
+      for (let k = 0; k < paired; k++) {
+        const before = dels[k];
+        const after = ins[k];
+        const wordOps = lcsOps(tokenizeWords(before), tokenizeWords(after));
+        const risks = analyzeRisks(before, after);
+        items.push({
+          id: changeId++,
+          kind: 'modified',
+          before,
+          after,
+          wordOps,
+          risks,
+          highRisk: risks.some(r => r.severity === 'HIGH'),
+        });
+      }
+      for (let k = paired; k < dels.length; k++) {
+        const risks = analyzeRisks(dels[k], '');
+        items.push({
+          id: changeId++,
+          kind: 'removed',
+          before: dels[k],
+          after: '',
+          wordOps: [{ type: 'delete', value: dels[k] }],
+          risks,
+          highRisk: risks.some(r => r.severity === 'HIGH'),
+        });
+      }
+      for (let k = paired; k < ins.length; k++) {
+        const risks = analyzeRisks('', ins[k]);
+        items.push({
+          id: changeId++,
+          kind: 'added',
+          before: '',
+          after: ins[k],
+          wordOps: [{ type: 'insert', value: ins[k] }],
+          risks,
+          highRisk: risks.some(r => r.severity === 'HIGH'),
+        });
+      }
+    }
+
+    const riskCounts = {};
+    let highRiskCount = 0;
+    for (const item of items) {
+      if (item.highRisk) highRiskCount++;
+      for (const r of item.risks) {
+        riskCounts[r.code] = (riskCounts[r.code] || 0) + 1;
+      }
+    }
+
+    return {
+      mode: 'document',
+      beforeParagraphs: aParas.length,
+      afterParagraphs: bParas.length,
+      unchangedParagraphs: unchangedCount,
+      totalChanges: items.length,
+      modifiedCount: items.filter(x => x.kind === 'modified').length,
+      addedCount: items.filter(x => x.kind === 'added').length,
+      removedCount: items.filter(x => x.kind === 'removed').length,
+      highRiskCount,
+      riskCounts,
+      changes: items,
+    };
+  }
+
+  // ---------------- Key-Matched & Multiset Spreadsheet Diff ----------------
+
+  function recommendKeyColumn(tableA, tableB) {
+    const common = tableA.headers.filter(h => tableB.headers.includes(h));
+    if (common.length === 0) return null;
+    const keyHintRe = /(^id$|_id$|id$|\bsku\b|\bcode\b|\binvoice\b|\bemail\b|\baccount\b|\bkey\b|\bitem\b|\bname\b|\border\b)/i;
+    let best = null;
+    let bestScore = -1;
+    for (const col of common) {
+      const idxA = tableA.headers.indexOf(col);
+      const idxB = tableB.headers.indexOf(col);
+      const valsA = tableA.rows.map(r => (r[idxA] || '').trim()).filter(Boolean);
+      const valsB = tableB.rows.map(r => (r[idxB] || '').trim()).filter(Boolean);
+      if (valsA.length === 0 || valsB.length === 0) continue;
+      const uniqA = new Set(valsA).size / tableA.rows.length;
+      const uniqB = new Set(valsB).size / tableB.rows.length;
+      const isHinted = keyHintRe.test(col);
+      const minUniq = isHinted ? 0.65 : 0.85;
+      if (uniqA < minUniq || uniqB < minUniq) continue;
+      const setB = new Set(valsB);
+      let overlap = 0;
+      for (const v of new Set(valsA)) if (setB.has(v)) overlap++;
+      const overlapRatio = overlap / Math.max(1, Math.min(new Set(valsA).size, setB.size));
+      if (isHinted && (uniqA < 0.85 || uniqB < 0.85) && overlapRatio < 0.5) continue;
+      const score = (uniqA + uniqB) * 5 + overlapRatio * 4 + (isHinted ? 3 : 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = col;
+      }
+    }
+    return best;
+  }
+
+  function diffTables(tableA, tableB, options) {
+    const opts = options || {};
+    const requestedKey = opts.keyColumn; // null => auto, '__ROW_INDEX__' => positional, string => specific column
+    const headersA = tableA.headers || [];
+    const headersB = tableB.headers || [];
+    const addedColumns = headersB.filter(h => !headersA.includes(h));
+    const removedColumns = headersA.filter(h => !headersB.includes(h));
+    const commonColumns = headersA.filter(h => headersB.includes(h));
+    const allColumns = [...headersA, ...addedColumns];
+
+    let keyColumn = null;
+    if (requestedKey === '__ROW_INDEX__') {
+      keyColumn = '__ROW_INDEX__';
+    } else if (requestedKey && headersA.includes(requestedKey) && headersB.includes(requestedKey)) {
+      keyColumn = requestedKey;
+    } else {
+      keyColumn = recommendKeyColumn(tableA, tableB) || '__ROW_INDEX__';
+    }
+
+    const idxA = {};
+    headersA.forEach((h, i) => { idxA[h] = i; });
+    const idxB = {};
+    headersB.forEach((h, i) => { idxB[h] = i; });
+
+    const duplicateKeysA = [];
+    const duplicateKeysB = [];
+    const mapA = new Map();
+    const mapB = new Map();
+
+    const makeKey = (row, colIdx, rowIndex, seenMap, dupList) => {
+      if (keyColumn === '__ROW_INDEX__') return 'Row #' + (rowIndex + 1);
+      const raw = String(row[colIdx] == null ? '' : row[colIdx]).trim();
+      const base = raw || '(blank row #' + (rowIndex + 1) + ')';
+      if (!seenMap.has(base)) {
+        seenMap.set(base, 1);
+        return base;
+      }
+      const nextOcc = seenMap.get(base) + 1;
+      seenMap.set(base, nextOcc);
+      dupList.push(base);
+      return base + ' [dup #' + nextOcc + ']';
+    };
+
+    const seenA = new Map();
+    tableA.rows.forEach((row, i) => {
+      const k = makeKey(row, idxA[keyColumn], i, seenA, duplicateKeysA);
+      mapA.set(k, {
+        rowIndex: i + 1,
+        sheetRow: (tableA.sheetRows && tableA.sheetRows[i]) || (i + 2),
+        row,
+        formulas: (tableA.formulas && tableA.formulas[i]) || [],
+      });
+    });
+
+    const seenB = new Map();
+    tableB.rows.forEach((row, i) => {
+      const k = makeKey(row, idxB[keyColumn], i, seenB, duplicateKeysB);
+      mapB.set(k, {
+        rowIndex: i + 1,
+        sheetRow: (tableB.sheetRows && tableB.sheetRows[i]) || (i + 2),
+        row,
+        formulas: (tableB.formulas && tableB.formulas[i]) || [],
+      });
+    });
+
+    const changes = [];
+    let changeId = 1;
+    let unchangedRows = 0;
+    let reorderedRows = 0;
+    let formulaChanges = 0;
+    const riskCounts = {};
+    let highRiskCount = 0;
+
+    // Track per-column numeric sums and changed cells to detect equal-sum swaps!
+    const colSumA = {};
+    const colSumB = {};
+    const colNumCount = {};
+    const colChangedCells = {};
+    for (const c of commonColumns) {
+      colSumA[c] = 0;
+      colSumB[c] = 0;
+      colNumCount[c] = 0;
+      colChangedCells[c] = 0;
+      for (const r of tableA.rows) {
+        const n = parseNumberStrict(r[idxA[c]]);
+        if (n !== null) {
+          colSumA[c] += n;
+          colNumCount[c]++;
+        }
+      }
+      for (const r of tableB.rows) {
+        const n = parseNumberStrict(r[idxB[c]]);
+        if (n !== null) {
+          colSumB[c] += n;
+          colNumCount[c]++;
+        }
+      }
+    }
+
+    // Check matched and removed keys
+    for (const [key, entryA] of mapA.entries()) {
+      if (!mapB.has(key)) {
+        const rowObj = {};
+        headersA.forEach((h, i) => { rowObj[h] = entryA.row[i]; });
+        const summaryText = headersA.map((h, i) => h + ': ' + entryA.row[i]).join(' | ');
+        const risks = analyzeRisks(summaryText, '');
+        const highRisk = true; // Removing a whole row is always high-visibility
+        highRiskCount++;
+        for (const r of risks) riskCounts[r.code] = (riskCounts[r.code] || 0) + 1;
+        changes.push({
+          id: changeId++,
+          kind: 'removed_row',
+          key,
+          beforeRow: entryA.rowIndex,
+          afterRow: null,
+          cells: [],
+          rowData: rowObj,
+          risks,
+          highRisk,
+        });
+        continue;
+      }
+
+      const entryB = mapB.get(key);
+      if (entryA.rowIndex !== entryB.rowIndex) reorderedRows++;
+
+      const cellDiffs = [];
+      const rowRisks = [];
+      for (const col of commonColumns) {
+        const va = entryA.row[idxA[col]] || '';
+        const vb = entryB.row[idxB[col]] || '';
+        const fa = entryA.formulas[idxA[col]] || '';
+        const fb = entryB.formulas[idxB[col]] || '';
+        const formulaChanged = normalizeFormulaForRow(fa, entryA.sheetRow) !== normalizeFormulaForRow(fb, entryB.sheetRow);
+        if (va !== vb || formulaChanged) {
+          colChangedCells[col]++;
+          const na = parseNumberStrict(va);
+          const nb = parseNumberStrict(vb);
+          const numericDelta = na !== null && nb !== null ? Number((nb - na).toFixed(6)) : null;
+          if (formulaChanged) formulaChanges++;
+          const cellRisks = analyzeRisks(va, vb);
+          if (formulaChanged) {
+            cellRisks.unshift({
+              code: 'FORMULA',
+              severity: 'HIGH',
+              label: 'Formula Changed',
+              removed: fa ? [fa] : [],
+              added: fb ? [fb] : [],
+            });
+          }
+          for (const r of cellRisks) rowRisks.push(r);
+          cellDiffs.push({
+            column: col,
+            before: va,
+            after: vb,
+            beforeFormula: fa,
+            afterFormula: fb,
+            formulaChanged,
+            numericDelta,
+            risks: cellRisks,
+          });
+        }
+      }
+
+      if (cellDiffs.length === 0) {
+        unchangedRows++;
+      } else {
+        const highRisk = cellDiffs.some(c => c.formulaChanged || c.numericDelta !== null || c.risks.some(r => r.severity === 'HIGH'));
+        if (highRisk) highRiskCount++;
+        for (const r of rowRisks) riskCounts[r.code] = (riskCounts[r.code] || 0) + 1;
+        changes.push({
+          id: changeId++,
+          kind: 'modified_row',
+          key,
+          beforeRow: entryA.rowIndex,
+          afterRow: entryB.rowIndex,
+          moved: entryA.rowIndex !== entryB.rowIndex,
+          cells: cellDiffs,
+          risks: rowRisks,
+          highRisk,
+        });
+      }
+    }
+
+    // Check added keys
+    for (const [key, entryB] of mapB.entries()) {
+      if (mapA.has(key)) continue;
+      const rowObj = {};
+      headersB.forEach((h, i) => { rowObj[h] = entryB.row[i]; });
+      const summaryText = headersB.map((h, i) => h + ': ' + entryB.row[i]).join(' | ');
+      const risks = analyzeRisks('', summaryText);
+      const highRisk = true;
+      highRiskCount++;
+      for (const r of risks) riskCounts[r.code] = (riskCounts[r.code] || 0) + 1;
+      changes.push({
+        id: changeId++,
+        kind: 'added_row',
+        key,
+        beforeRow: null,
+        afterRow: entryB.rowIndex,
+        cells: [],
+        rowData: rowObj,
+        risks,
+        highRisk,
+      });
+    }
+
+    // Equal-sum trap alerts: numeric column whose total didn't move despite cell changes!
+    const equalSumTraps = [];
+    const columnTotals = [];
+    for (const c of commonColumns) {
+      if (colNumCount[c] === 0) continue;
+      const beforeSum = Number(colSumA[c].toFixed(6));
+      const afterSum = Number(colSumB[c].toFixed(6));
+      const delta = Number((afterSum - beforeSum).toFixed(6));
+      columnTotals.push({ column: c, beforeSum, afterSum, delta, changedCells: colChangedCells[c] });
+      if (colChangedCells[c] > 0 && Math.abs(delta) < 1e-9) {
+        equalSumTraps.push({
+          column: c,
+          sum: afterSum,
+          changedCells: colChangedCells[c],
+        });
+      }
+    }
+
+    return {
+      mode: 'table',
+      keyColumn,
+      recommendedKey: recommendKeyColumn(tableA, tableB),
+      headersA,
+      headersB,
+      allColumns,
+      commonColumns,
+      addedColumns,
+      removedColumns,
+      beforeRows: tableA.rows.length,
+      afterRows: tableB.rows.length,
+      unchangedRows,
+      reorderedRows,
+      formulaChanges,
+      duplicateKeysA: [...new Set(duplicateKeysA)],
+      duplicateKeysB: [...new Set(duplicateKeysB)],
+      totalChanges: changes.length,
+      modifiedCount: changes.filter(c => c.kind === 'modified_row').length,
+      addedCount: changes.filter(c => c.kind === 'added_row').length,
+      removedCount: changes.filter(c => c.kind === 'removed_row').length,
+      highRiskCount,
+      riskCounts,
+      columnTotals,
+      equalSumTraps,
+      changes,
+    };
+  }
+
+  // ---------------- Exports (Markdown, CSV, Standalone Audit HTML) ----------------
+
+  function exportMarkdown(result, meta) {
+    const m = meta || {};
+    const lines = [];
+    lines.push('# DeltaBrief Change-Audit Report');
+    lines.push('');
+    lines.push(`- **Original:** ${m.beforeName || 'Original'}`);
+    lines.push(`- **Revised:** ${m.afterName || 'Revised'}`);
+    lines.push(`- **Mode:** ${result.mode === 'table' ? 'Spreadsheet (Key: ' + result.keyColumn + ')' : 'Document'}`);
+    lines.push(`- **Total Changes:** ${result.totalChanges} (Modified: ${result.modifiedCount}, Added: ${result.addedCount}, Removed: ${result.removedCount})`);
+    lines.push(`- **High-Risk Alerts:** ${result.highRiskCount}`);
+
+    if (result.mode === 'table') {
+      if (result.addedColumns.length || result.removedColumns.length) {
+        lines.push(`- **Schema Changes:** Added [${result.addedColumns.join(', ') || 'none'}], Removed [${result.removedColumns.join(', ') || 'none'}]`);
+      }
+      if (result.duplicateKeysA.length || result.duplicateKeysB.length) {
+        lines.push(`- **Duplicate Key Warning:** Before [${result.duplicateKeysA.join(', ') || 'none'}], After [${result.duplicateKeysB.join(', ') || 'none'}]`);
+      }
+      if (result.equalSumTraps.length) {
+        for (const trap of result.equalSumTraps) {
+          lines.push(`- **Equal-Total Swap Alert:** Column \`${trap.column}\` kept identical total (${trap.sum}) despite ${trap.changedCells} changed cells!`);
+        }
+      }
+      lines.push('');
+      lines.push('| # | Type | Key | Details | Risk Flags |');
+      lines.push('|---|---|---|---|---|');
+      for (const ch of result.changes) {
+        let details = '';
+        if (ch.kind === 'modified_row') {
+          details = ch.cells.map(c => {
+            let s = `**${c.column}**: \`${c.before}\` -> \`${c.after}\``;
+            if (c.numericDelta !== null) s += ` (${c.numericDelta >= 0 ? '+' : ''}${c.numericDelta})`;
+            if (c.formulaChanged) s += ` [formula: \`${c.beforeFormula || 'none'}\` -> \`${c.afterFormula || 'none'}\`]`;
+            return s;
+          }).join('; ');
+        } else {
+          details = Object.entries(ch.rowData || {}).map(([k, v]) => `${k}=${v}`).join(', ');
+        }
+        const flags = [...new Set(ch.risks.map(r => r.code))].join(', ') || '—';
+        lines.push(`| ${ch.id} | ${ch.kind} | ${String(ch.key).replace(/\|/g, '\\|')} | ${details.replace(/\|/g, '\\|')} | ${flags} |`);
+      }
+    } else {
+      lines.push('');
+      for (const ch of result.changes) {
+        const flags = [...new Set(ch.risks.map(r => r.label))].join(', ');
+        lines.push(`## #${ch.id} — ${ch.kind.toUpperCase()}${flags ? ' [' + flags + ']' : ''}`);
+        if (ch.before) lines.push(`- **Before:** ${ch.before}`);
+        if (ch.after) lines.push(`- **After:** ${ch.after}`);
+        lines.push('');
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function exportCsv(result) {
+    const out = [];
+    if (result.mode === 'table') {
+      out.push(['ChangeID', 'Kind', 'Key', 'BeforeRow', 'AfterRow', 'Column', 'Before', 'After', 'NumericDelta', 'BeforeFormula', 'AfterFormula', 'RiskFlags'].map(csvCell).join(','));
+      for (const ch of result.changes) {
+        if (ch.kind === 'modified_row') {
+          for (const c of ch.cells) {
+            const flags = [...new Set(c.risks.map(r => r.code))].join(';');
+            out.push([ch.id, ch.kind, ch.key, ch.beforeRow, ch.afterRow, c.column, c.before, c.after, c.numericDelta == null ? '' : c.numericDelta, c.beforeFormula, c.afterFormula, flags].map(csvCell).join(','));
+          }
+        } else {
+          const flags = [...new Set(ch.risks.map(r => r.code))].join(';');
+          const flat = JSON.stringify(ch.rowData || {});
+          out.push([ch.id, ch.kind, ch.key, ch.beforeRow || '', ch.afterRow || '', '(entire row)', ch.kind === 'removed_row' ? flat : '', ch.kind === 'added_row' ? flat : '', '', '', '', flags].map(csvCell).join(','));
+        }
+      }
+    } else {
+      out.push(['ChangeID', 'Kind', 'HighRisk', 'RiskFlags', 'Before', 'After'].map(csvCell).join(','));
+      for (const ch of result.changes) {
+        const flags = [...new Set(ch.risks.map(r => r.code))].join(';');
+        out.push([ch.id, ch.kind, ch.highRisk ? 'YES' : 'NO', flags, ch.before, ch.after].map(csvCell).join(','));
+      }
+    }
+    return out.join('\r\n');
+  }
+
+  function exportAuditHtml(result, meta) {
+    const m = meta || {};
+    const rowsHtml = result.mode === 'table'
+      ? result.changes.map(ch => {
+          const flags = [...new Set(ch.risks.map(r => r.code))].map(f => `<span class="badge">${escapeHtml(f)}</span>`).join(' ');
+          let detail = '';
+          if (ch.kind === 'modified_row') {
+            detail = ch.cells.map(c => {
+              const d = c.numericDelta !== null ? ` <em>(${c.numericDelta >= 0 ? '+' : ''}${c.numericDelta})</em>` : '';
+              const f = c.formulaChanged ? ` <code>${escapeHtml(c.beforeFormula || '(value)')} -> ${escapeHtml(c.afterFormula || '(value)')}</code>` : '';
+              return `<div><strong>${escapeHtml(c.column)}:</strong> <del>${escapeHtml(c.before)}</del> &rarr; <ins>${escapeHtml(c.after)}</ins>${d}${f}</div>`;
+            }).join('');
+          } else {
+            detail = `<code>${escapeHtml(JSON.stringify(ch.rowData || {}))}</code>`;
+          }
+          return `<tr class="${ch.highRisk ? 'hi' : ''}"><td>${ch.id}</td><td>${escapeHtml(ch.kind)}</td><td>${escapeHtml(ch.key)}</td><td>${detail}</td><td>${flags || '&mdash;'}</td></tr>`;
+        }).join('\n')
+      : result.changes.map(ch => {
+          const flags = [...new Set(ch.risks.map(r => r.label))].map(f => `<span class="badge">${escapeHtml(f)}</span>`).join(' ');
+          const diffBody = ch.wordOps.map(op => {
+            if (op.type === 'equal') return escapeHtml(op.value);
+            if (op.type === 'delete') return `<del>${escapeHtml(op.value)}</del>`;
+            return `<ins>${escapeHtml(op.value)}</ins>`;
+          }).join('');
+          return `<tr class="${ch.highRisk ? 'hi' : ''}"><td>${ch.id}</td><td>${escapeHtml(ch.kind)}</td><td>${diffBody}</td><td>${flags || '&mdash;'}</td></tr>`;
+        }).join('\n');
+
+    const headers = result.mode === 'table'
+      ? '<th>#</th><th>Type</th><th>Key</th><th>Cell Changes</th><th>Risks</th>'
+      : '<th>#</th><th>Type</th><th>Inline Redline</th><th>Risks</th>';
+
+    const trapBanner = (result.mode === 'table' && result.equalSumTraps.length)
+      ? `<div class="warn"><strong>Equal-Total Swap Alert:</strong> ${result.equalSumTraps.map(t => escapeHtml(t.column) + ' sum stayed ' + t.sum + ' despite ' + t.changedCells + ' changed cells').join('; ')}</div>`
+      : '';
+
+    return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>DeltaBrief Audit Report</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1040px;margin:28px auto;padding:0 18px;color:#111827;line-height:1.45}
+h1{margin:0 0 6px;font-size:22px}.meta{color:#4b5563;font-size:13px;margin-bottom:16px}
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}.kpi{border:1px solid #d1d5db;border-radius:8px;padding:10px 14px;min-width:130px}
+.kpi b{display:block;font-size:20px}.warn{background:#fef3c7;border:1px solid #f59e0b;padding:10px 12px;border-radius:8px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #e5e7eb;padding:8px;text-align:left;vertical-align:top}
+th{background:#f3f4f6}tr.hi{background:#fff7ed}del{background:#fee2e2;color:#991b1b;text-decoration:line-through;padding:0 2px}
+ins{background:#dcfce7;color:#166534;text-decoration:none;padding:0 2px}.badge{display:inline-block;background:#fee2e2;color:#991b1b;font-weight:600;font-size:11px;padding:2px 6px;border-radius:4px;margin:1px}
+@media print{body{margin:0;max-width:none}}
+</style></head><body>
+<h1>DeltaBrief — Change Audit Report</h1>
+<div class="meta">Original: <strong>${escapeHtml(m.beforeName || 'Original')}</strong> &bull; Revised: <strong>${escapeHtml(m.afterName || 'Revised')}</strong> &bull; Generated locally (0 bytes uploaded)</div>
+<div class="kpis">
+<div class="kpi"><span>Total Changes</span><b>${result.totalChanges}</b></div>
+<div class="kpi"><span>Modified</span><b>${result.modifiedCount}</b></div>
+<div class="kpi"><span>Added</span><b>${result.addedCount}</b></div>
+<div class="kpi"><span>Removed</span><b>${result.removedCount}</b></div>
+<div class="kpi"><span>High-Risk Flags</span><b>${result.highRiskCount}</b></div>
+</div>
+${trapBanner}
+<table><thead><tr>${headers}</tr></thead><tbody>
+${rowsHtml}
+</tbody></table></body></html>`;
+  }
+
+  // ---------------- Zero-Dependency Offline PDF Text Parser ----------------
+
+  function bytesToLatin1(bytes) {
+    // Chunked conversion avoids call-stack limits on multi-MB PDFs
+    const chunks = [];
+    const step = 32768;
+    for (let i = 0; i < bytes.length; i += step) {
+      chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + step))));
+    }
+    return chunks.join('');
+  }
+
+  function decodeAscii85(bytes) {
+    const s = bytesToLatin1(bytes);
+    const out = [];
+    let group = [];
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n' || ch === '\f') continue;
+      if (ch === '~' && s[i + 1] === '>') break;
+      if (ch === 'z' && group.length === 0) {
+        out.push(0, 0, 0, 0);
+        continue;
+      }
+      const code = ch.charCodeAt(0) - 33;
+      if (code < 0 || code > 84) continue;
+      group.push(code);
+      if (group.length === 5) {
+        let val = 0;
+        for (let k = 0; k < 5; k++) val = val * 85 + group[k];
+        out.push((val >>> 24) & 255, (val >>> 16) & 255, (val >>> 8) & 255, val & 255);
+        group = [];
+      }
+    }
+    if (group.length > 1) {
+      const pad = 5 - group.length;
+      for (let k = 0; k < pad; k++) group.push(84);
+      let val = 0;
+      for (let k = 0; k < 5; k++) val = val * 85 + group[k];
+      const tmp = [(val >>> 24) & 255, (val >>> 16) & 255, (val >>> 8) & 255, val & 255];
+      for (let k = 0; k < 4 - pad; k++) out.push(tmp[k]);
+    }
+    return new Uint8Array(out);
+  }
+
+  function parseToUnicodeCMap(cmapStr) {
+    const map = new Map();
+    let codeLen = 2;
+    const csM = cmapStr.match(/begincodespacerange([\s\S]*?)endcodespacerange/);
+    if (csM) {
+      const hexes = csM[1].match(/<([0-9a-fA-F]+)>/g);
+      if (hexes && hexes[0]) codeLen = Math.max(1, Math.floor((hexes[0].length - 2) / 2));
+    }
+    const hexToStr = h => {
+      const clean = h.length % 2 === 1 ? '0' + h : h;
+      let out = '';
+      for (let i = 0; i < clean.length; i += 4) {
+        const cp = parseInt(clean.slice(i, i + 4), 16);
+        if (Number.isFinite(cp) && cp > 0) out += String.fromCharCode(cp);
+      }
+      return out;
+    };
+    const bfCharRe = /beginbfchar([\s\S]*?)endbfchar/g;
+    let m;
+    while ((m = bfCharRe.exec(cmapStr)) !== null) {
+      const pairRe = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+      let p;
+      while ((p = pairRe.exec(m[1])) !== null) {
+        map.set(parseInt(p[1], 16), hexToStr(p[2]));
+      }
+    }
+    const bfRangeRe = /beginbfrange([\s\S]*?)endbfrange/g;
+    while ((m = bfRangeRe.exec(cmapStr)) !== null) {
+      const body = m[1];
+      const r1Re = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+      let r;
+      while ((r = r1Re.exec(body)) !== null) {
+        const s = parseInt(r[1], 16);
+        const e = parseInt(r[2], 16);
+        let d = parseInt(r[3], 16);
+        for (let code = s; code <= e && code - s < 4096; code++, d++) {
+          map.set(code, String.fromCharCode(d));
+        }
+      }
+      const r2Re = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*\[([\s\S]*?)\]/g;
+      while ((r = r2Re.exec(body)) !== null) {
+        const s = parseInt(r[1], 16);
+        const e = parseInt(r[2], 16);
+        const dsts = [];
+        const dRe = /<([0-9a-fA-F]+)>/g;
+        let dm;
+        while ((dm = dRe.exec(r[3])) !== null) dsts.push(hexToStr(dm[1]));
+        for (let i = 0; s + i <= e && i < dsts.length; i++) {
+          map.set(s + i, dsts[i]);
+        }
+      }
+    }
+    return { map, codeLen };
+  }
+
+  function decodePdfLiteral(str) {
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      if (str[i] === '\\' && i + 1 < str.length) {
+        const n = str[++i];
+        if (n === 'n') out += '\n';
+        else if (n === 'r') out += '\r';
+        else if (n === 't') out += '\t';
+        else if (n === 'b') out += '\b';
+        else if (n === 'f') out += '\f';
+        else if (n === '(' || n === ')' || n === '\\') out += n;
+        else if (n === '\r' || n === '\n') {
+          if (n === '\r' && str[i + 1] === '\n') i++;
+        } else if (/[0-7]/.test(n)) {
+          let oct = n;
+          if (/[0-7]/.test(str[i + 1] || '')) oct += str[++i];
+          if (/[0-7]/.test(str[i + 1] || '')) oct += str[++i];
+          out += String.fromCharCode(parseInt(oct, 8));
+        } else {
+          out += n;
+        }
+      } else {
+        out += str[i];
+      }
+    }
+    return out;
+  }
+
+  function decodePdfHex(hex, cmap) {
+    const clean = hex.replace(/\s+/g, '');
+    if (cmap && cmap.map.size > 0) {
+      const step = cmap.codeLen * 2;
+      let out = '';
+      for (let i = 0; i + step <= clean.length; i += step) {
+        const code = parseInt(clean.slice(i, i + step), 16);
+        out += cmap.map.has(code) ? cmap.map.get(code) : '';
+      }
+      return out;
+    }
+    let out = '';
+    for (let i = 0; i + 2 <= clean.length; i += 2) {
+      const b = parseInt(clean.slice(i, i + 2), 16);
+      if (b >= 32 || b === 9 || b === 10) out += String.fromCharCode(b);
+    }
+    return out;
+  }
+
+  async function decodePdfStream(obj) {
+    if (!obj || !obj.streamBytes) return null;
+    let data = obj.streamBytes;
+    const fArrM = obj.dict.match(/\/Filter\s*\[([\s\S]*?)\]/);
+    const fSingleM = !fArrM && obj.dict.match(/\/Filter\s*\/([A-Za-z0-9]+)/);
+    const filters = fArrM
+      ? [...fArrM[1].matchAll(/\/([A-Za-z0-9]+)/g)].map(m => m[1])
+      : (fSingleM ? [fSingleM[1]] : []);
+
+    for (const flt of filters) {
+      if (flt === 'ASCII85Decode' || flt === 'A85') {
+        data = decodeAscii85(data);
+      } else if (flt === 'FlateDecode' || flt === 'Fl') {
+        try { data = await inflateZlibBytes(data); } catch (_) { return null; }
+      } else {
+        return null;
+      }
+    }
+    return bytesToLatin1(data);
+  }
+
+  async function parsePdf(arrayBuffer) {
+    const bytes = arrayBuffer instanceof Uint8Array ? arrayBuffer : new Uint8Array(arrayBuffer);
+    const head = bytesToLatin1(bytes.subarray(0, Math.min(1024, bytes.length)));
+    if (!head.includes('%PDF-')) {
+      throw new Error('Not a valid PDF file: %PDF- header missing.');
+    }
+    const text = bytesToLatin1(bytes);
+    if (/\/Encrypt\b/.test(text)) {
+      throw new Error('Encrypted/password-protected PDF files cannot be audited offline without decrypting first.');
+    }
+
+    // Scan PDF indirect objects in O(N)
+    const objs = new Map();
+    const objRe = /(?:^|[\r\n])(\d+)\s+(\d+)\s+obj\b/g;
+    let m;
+    while ((m = objRe.exec(text)) !== null) {
+      const id = parseInt(m[1], 10);
+      const bodyStart = m.index + m[0].length;
+      const endObj = text.indexOf('endobj', bodyStart);
+      if (endObj < 0) break;
+      const rawObj = text.slice(bodyStart, endObj);
+      let streamBytes = null;
+      let dictText = rawObj;
+      const stIdx = rawObj.indexOf('stream');
+      if (stIdx >= 0) {
+        let sStart = stIdx + 6;
+        if (rawObj[sStart] === '\r' && rawObj[sStart + 1] === '\n') sStart += 2;
+        else if (rawObj[sStart] === '\n') sStart += 1;
+        const eIdx = rawObj.lastIndexOf('endstream');
+        if (eIdx > sStart) {
+          dictText = rawObj.slice(0, stIdx);
+          let sEnd = eIdx;
+          while (sEnd > sStart && (rawObj[sEnd - 1] === '\n' || rawObj[sEnd - 1] === '\r')) sEnd--;
+          streamBytes = bytes.subarray(bodyStart + sStart, bodyStart + sEnd);
+        }
+      }
+      objs.set(id, { id, dict: dictText, streamBytes });
+      objRe.lastIndex = endObj + 6;
+    }
+
+    // Unpack PDF 1.5+ compressed object streams (/Type /ObjStm) used by Word, Google Docs, and Acrobat
+    const topObjs = [...objs.values()];
+    for (const o of topObjs) {
+      if (!/\/Type\s*\/ObjStm\b/.test(o.dict) || !o.streamBytes) continue;
+      const nM = o.dict.match(/\/N\s+(\d+)/);
+      const firstM = o.dict.match(/\/First\s+(\d+)/);
+      if (!nM || !firstM) continue;
+      const count = parseInt(nM[1], 10);
+      const first = parseInt(firstM[1], 10);
+      const dec = await decodePdfStream(o);
+      if (!dec || first > dec.length) continue;
+      const headerNums = dec.slice(0, first).trim().split(/\s+/).map(x => parseInt(x, 10));
+      const entries = [];
+      for (let k = 0; k + 1 < headerNums.length && entries.length < count; k += 2) {
+        if (Number.isFinite(headerNums[k]) && Number.isFinite(headerNums[k + 1])) {
+          entries.push({ id: headerNums[k], off: headerNums[k + 1] });
+        }
+      }
+      for (let k = 0; k < entries.length; k++) {
+        const start = first + entries[k].off;
+        const end = k + 1 < entries.length ? first + entries[k + 1].off : dec.length;
+        if (start <= end && start >= first && end <= dec.length) {
+          objs.set(entries[k].id, { id: entries[k].id, dict: dec.slice(start, end), streamBytes: null });
+        }
+      }
+    }
+
+    // Decode ToUnicode CMaps attached to font objects
+    const fontCMaps = new Map();
+    for (const [id, o] of objs.entries()) {
+      const tuM = o.dict.match(/\/ToUnicode\s+(\d+)\s+\d+\s+R/);
+      if (tuM) {
+        const cmapStr = await decodePdfStream(objs.get(parseInt(tuM[1], 10)));
+        if (cmapStr) fontCMaps.set(id, parseToUnicodeCMap(cmapStr));
+      }
+    }
+
+    const fontByName = new Map();
+    const registerFontDict = dictStr => {
+      const fmRe = /\/([A-Za-z0-9_+-]+)\s+(\d+)\s+\d+\s+R/g;
+      let fm;
+      while ((fm = fmRe.exec(dictStr)) !== null) {
+        const fid = parseInt(fm[2], 10);
+        if (fontCMaps.has(fid)) fontByName.set(fm[1], fontCMaps.get(fid));
+      }
+    };
+    for (const o of objs.values()) {
+      const fdRef = o.dict.match(/\/Font\s+(\d+)\s+\d+\s+R/);
+      if (fdRef) {
+        const fObj = objs.get(parseInt(fdRef[1], 10));
+        if (fObj) registerFontDict(fObj.dict);
+      }
+      const fdInline = o.dict.match(/\/Font\s*<<([\s\S]*?)>>/);
+      if (fdInline) registerFontDict(fdInline[1]);
+    }
+
+    // Collect page content stream object IDs in exact /Pages -> /Kids document order
+    const orderedPages = [];
+    const visitedNodes = new Set();
+    const walkPages = nodeId => {
+      if (visitedNodes.has(nodeId)) return;
+      visitedNodes.add(nodeId);
+      const o = objs.get(nodeId);
+      if (!o) return;
+      if (/\/Type\s*\/Pages\b/.test(o.dict)) {
+        const kidsM = o.dict.match(/\/Kids\s*\[([\s\S]*?)\]/);
+        if (kidsM) {
+          for (const r of kidsM[1].matchAll(/(\d+)\s+\d+\s+R/g)) walkPages(parseInt(r[1], 10));
+        }
+      } else if (/\/Type\s*\/Page\b(?!s)/.test(o.dict)) {
+        orderedPages.push(o);
+      }
+    };
+    let rootPagesId = null;
+    for (const o of objs.values()) {
+      if (/\/Type\s*\/Catalog\b/.test(o.dict)) {
+        const pm = o.dict.match(/\/Pages\s+(\d+)\s+\d+\s+R/);
+        if (pm) { rootPagesId = parseInt(pm[1], 10); break; }
+      }
+    }
+    if (rootPagesId !== null) walkPages(rootPagesId);
+    if (orderedPages.length === 0) {
+      for (const o of objs.values()) {
+        if (/\/Type\s*\/Page\b(?!s)/.test(o.dict)) orderedPages.push(o);
+      }
+    }
+
+    const contentIds = [];
+    for (const o of orderedPages) {
+      const arrM = o.dict.match(/\/Contents\s*\[([\s\S]*?)\]/);
+      if (arrM) {
+        for (const r of arrM[1].matchAll(/(\d+)\s+\d+\s+R/g)) contentIds.push(parseInt(r[1], 10));
+      } else {
+        const singleM = o.dict.match(/\/Contents\s+(\d+)\s+\d+\s+R/);
+        if (singleM) contentIds.push(parseInt(singleM[1], 10));
+      }
+    }
+
+    const fallbackCMap = fontCMaps.size === 1 ? [...fontCMaps.values()][0] : null;
+    const pages = [];
+
+    for (const cid of contentIds) {
+      const streamStr = await decodePdfStream(objs.get(cid));
+      if (!streamStr) continue;
+      let curFont = null;
+      let lastY = null;
+      const lines = [];
+      let curLine = '';
+
+      const flushLine = paraBreak => {
+        const t = curLine.replace(/[ \t]+/g, ' ').trim();
+        if (t) lines.push(t);
+        if (paraBreak && lines.length && lines[lines.length - 1] !== '') lines.push('');
+        curLine = '';
+      };
+
+      let pos = 0;
+      while (pos < streamStr.length) {
+        const bt = streamStr.indexOf('BT', pos);
+        if (bt < 0) break;
+        const prevCh = bt > 0 ? streamStr[bt - 1] : '\n';
+        const nextCh = streamStr[bt + 2] || '\n';
+        if (!/[\s\]>)]/.test(prevCh) || !/[\s\[<(/]/.test(nextCh)) {
+          pos = bt + 2;
+          continue;
+        }
+        const et = streamStr.indexOf('ET', bt + 2);
+        if (et < 0) break;
+        const block = streamStr.slice(bt + 2, et);
+        pos = et + 2;
+
+        let i = 0;
+        const stack = [];
+        while (i < block.length) {
+          const ch = block[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if (ch === '%') { while (i < block.length && block[i] !== '\n') i++; continue; }
+          if (ch === '(') {
+            let depth = 1, j = i + 1;
+            while (j < block.length && depth > 0) {
+              if (block[j] === '\\') j += 2;
+              else if (block[j] === '(') { depth++; j++; }
+              else if (block[j] === ')') { depth--; j++; }
+              else j++;
+            }
+            stack.push({ type: 'str', val: decodePdfLiteral(block.slice(i + 1, j - 1)) });
+            i = j; continue;
+          }
+          if (ch === '<' && block[i + 1] !== '<') {
+            const j = block.indexOf('>', i + 1);
+            if (j < 0) break;
+            stack.push({ type: 'hex', val: block.slice(i + 1, j) });
+            i = j + 1; continue;
+          }
+          if (ch === '[') {
+            const items = [];
+            i++;
+            while (i < block.length && block[i] !== ']') {
+              if (/\s/.test(block[i])) { i++; continue; }
+              if (block[i] === '(') {
+                let depth = 1, j = i + 1;
+                while (j < block.length && depth > 0) {
+                  if (block[j] === '\\') j += 2;
+                  else if (block[j] === '(') { depth++; j++; }
+                  else if (block[j] === ')') { depth--; j++; }
+                  else j++;
+                }
+                items.push({ type: 'str', val: decodePdfLiteral(block.slice(i + 1, j - 1)) });
+                i = j;
+              } else if (block[i] === '<') {
+                const j = block.indexOf('>', i + 1);
+                if (j < 0) break;
+                items.push({ type: 'hex', val: block.slice(i + 1, j) });
+                i = j + 1;
+              } else {
+                let j = i;
+                while (j < block.length && !/[\s\[\]()<>\/]/.test(block[j])) j++;
+                items.push({ type: 'num', val: parseFloat(block.slice(i, j)) });
+                i = j;
+              }
+            }
+            i++;
+            stack.push({ type: 'arr', val: items });
+            continue;
+          }
+          if (ch === '/') {
+            let j = i + 1;
+            while (j < block.length && !/[\s\[\]()<>%\/]/.test(block[j])) j++;
+            stack.push({ type: 'name', val: block.slice(i + 1, j) });
+            i = j; continue;
+          }
+          let j = i;
+          while (j < block.length && !/[\s\[\]()<>%\/]/.test(block[j])) j++;
+          const tok = block.slice(i, j);
+          i = j;
+          if (!tok) { i++; continue; }
+          if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(tok)) {
+            stack.push({ type: 'num', val: parseFloat(tok) });
+          } else {
+            if (tok === 'Tf' && stack.length >= 2) {
+              curFont = fontByName.get(stack[stack.length - 2].val) || fallbackCMap;
+            } else if (tok === 'Tm' && stack.length >= 6) {
+              const y = stack[stack.length - 1].val;
+              if (lastY !== null && Math.abs(y - lastY) > 2) flushLine(Math.abs(y - lastY) > 22);
+              lastY = y;
+            } else if ((tok === 'Td' || tok === 'TD') && stack.length >= 2) {
+              const dy = stack[stack.length - 1].val;
+              if (Math.abs(dy) > 2) {
+                flushLine(Math.abs(dy) > 22);
+                if (lastY !== null) lastY += dy;
+              }
+            } else if (tok === 'T*') {
+              flushLine(false);
+            } else if (tok === 'Tj' || tok === "'" || tok === '"') {
+              if (tok === "'" || tok === '"') flushLine(false);
+              const arg = stack[stack.length - 1];
+              if (arg) curLine += arg.type === 'hex' ? decodePdfHex(arg.val, curFont) : (arg.type === 'str' ? arg.val : '');
+            } else if (tok === 'TJ') {
+              const arr = stack[stack.length - 1];
+              if (arr && arr.type === 'arr') {
+                for (const item of arr.val) {
+                  if (item.type === 'hex') curLine += decodePdfHex(item.val, curFont);
+                  else if (item.type === 'str') curLine += item.val;
+                  else if (item.type === 'num' && item.val < -140 && !curLine.endsWith(' ')) curLine += ' ';
+                }
+              }
+            }
+            stack.length = 0;
+          }
+        }
+        flushLine(true);
+      }
+      const pageText = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (pageText) pages.push(pageText);
+    }
+
+    const fullText = pages.join('\n\n').trim();
+    if (!fullText) {
+      throw new Error('No selectable text found in this PDF (it may be a scanned image-only PDF requiring OCR).');
+    }
+    return { kind: 'document', format: 'pdf', text: fullText };
+  }
+
+  return {
+    stripBom,
+    escapeHtml,
+    unescapeXml,
+    parseNumberStrict,
+    readZipEntries,
+    parseDocx,
+    parseDocxXml,
+    parseXlsx,
+    parsePdf,
+    parseCsv,
+    detectDelimiter,
+    analyzeRisks,
+    diffDocuments,
+    recommendKeyColumn,
+    diffTables,
+    exportMarkdown,
+    exportCsv,
+    exportAuditHtml,
+  };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const C = window.DeltaBriefCore;
+  const PREVIEW_MODE = true;
+  const PREVIEW_LIMIT = 5;
+
+  const state = {
+    sourceA: null, // { name, kind, format, text?, headers?, rows?, formulas?, sheetRows?, sheets? }
+    sourceB: null,
+    selectedSheet: null,
+    selectedKey: null,
+    sideBySide: false,
+    activeFilter: 'ALL',
+    lastResult: null,
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function showError(msg) {
+    const box = $('errorBox');
+    if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+    box.textContent = msg;
+    box.classList.remove('hidden');
+  }
+
+  async function loadFile(file) {
+    const name = file.name;
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === 'pdf') {
+      const buf = await file.arrayBuffer();
+      const parsed = await C.parsePdf(buf);
+      return { name, ...parsed };
+    }
+    if (ext === 'docx') {
+      const buf = await file.arrayBuffer();
+      const parsed = await C.parseDocx(buf);
+      return { name, ...parsed };
+    }
+    if (ext === 'xlsx') {
+      const buf = await file.arrayBuffer();
+      const parsed = await C.parseXlsx(buf);
+      return { name, ...parsed };
+    }
+    const raw = await file.text();
+    if (ext === 'csv' || ext === 'tsv') {
+      const parsed = C.parseCsv(raw, ext === 'tsv' ? '\t' : undefined);
+      return { name, ...parsed };
+    }
+    return { name, kind: 'document', format: ext || 'txt', text: C.stripBom(raw) };
+  }
+
+  function looksLikeCsv(text) {
+    const trimmed = (text || '').trim();
+    if (!trimmed || /\r?\n\s*\r?\n/.test(trimmed)) return false; // Paragraph-separated prose is never CSV
+    const lines = trimmed.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 2) return false;
+    const delim = C.detectDelimiter(trimmed);
+    const parsed = C.parseCsv(trimmed, delim);
+    if (parsed.headers.length < 2 || parsed.rows.length < 1) return false;
+    // Headers must look like concise column labels, not prose sentences
+    const avgHeaderLen = parsed.headers.reduce((s, h) => s + h.length, 0) / parsed.headers.length;
+    if (avgHeaderLen > 32 || parsed.headers.some(h => /[.!?]\s/.test(h))) return false;
+    // Require consistent delimiter counts across sample lines (accounting for simple unquoted lines)
+    const sample = lines.slice(0, 6);
+    const colCounts = sample.map(l => C.parseCsv(l + '\n' + l, delim).headers.length);
+    const expected = colCounts[0];
+    return expected >= 2 && colCounts.every(c => c === expected);
+  }
+
+  function readPasted(text, label) {
+    if (looksLikeCsv(text)) {
+      return { name: label + ' (pasted CSV)', ...C.parseCsv(text) };
+    }
+    return { name: label + ' (pasted text)', kind: 'document', format: 'txt', text };
+  }
+
+  async function handleFileInput(side, file) {
+    showError('');
+    try {
+      const parsed = await loadFile(file);
+      if (side === 'A') {
+        state.sourceA = parsed;
+        $('metaA').textContent = parsed.name + ' (' + parsed.format.toUpperCase() + ')';
+        if (parsed.kind === 'document') $('textA').value = parsed.text;
+        else if (parsed.kind === 'workbook') $('textA').value = '[XLSX workbook loaded: ' + parsed.sheets.map(s => s.name + ' (' + s.rows.length + ' rows)').join(', ') + ']';
+        else $('textA').value = '[Table loaded: ' + parsed.headers.length + ' cols x ' + parsed.rows.length + ' rows]';
+      } else {
+        state.sourceB = parsed;
+        $('metaB').textContent = parsed.name + ' (' + parsed.format.toUpperCase() + ')';
+        if (parsed.kind === 'document') $('textB').value = parsed.text;
+        else if (parsed.kind === 'workbook') $('textB').value = '[XLSX workbook loaded: ' + parsed.sheets.map(s => s.name + ' (' + s.rows.length + ' rows)').join(', ') + ']';
+        else $('textB').value = '[Table loaded: ' + parsed.headers.length + ' cols x ' + parsed.rows.length + ' rows]';
+      }
+      if (state.sourceA && state.sourceB) runAudit();
+    } catch (err) {
+      showError('Could not read ' + file.name + ': ' + (err && err.message ? err.message : String(err)));
+    }
+  }
+
+  function wireFileBox(side) {
+    const inp = $('file' + side);
+    const dz = $('drop' + side);
+    const ta = $('text' + side);
+    inp.addEventListener('change', () => {
+      if (inp.files && inp.files[0]) handleFileInput(side, inp.files[0]);
+    });
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('drag');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileInput(side, e.dataTransfer.files[0]);
+      }
+    });
+    ta.addEventListener('input', () => {
+      if (side === 'A') { state.sourceA = null; $('metaA').textContent = 'Pasted content'; }
+      else { state.sourceB = null; $('metaB').textContent = 'Pasted content'; }
+    });
+  }
+
+  function getActiveSources() {
+    const a = state.sourceA || readPasted($('textA').value, 'Original');
+    const b = state.sourceB || readPasted($('textB').value, 'Revised');
+    return { a, b };
+  }
+
+  function runAudit() {
+    showError('');
+    const textAVal = $('textA').value.trim();
+    const textBVal = $('textB').value.trim();
+    if (!state.sourceA && !textAVal) { showError('Load or paste an Original file first.'); return; }
+    if (!state.sourceB && !textBVal) { showError('Load or paste a Revised file first.'); return; }
+
+    const { a, b } = getActiveSources();
+    const isTable = (a.kind === 'table' || a.kind === 'workbook') && (b.kind === 'table' || b.kind === 'workbook');
+
+    let result;
+    if (isTable) {
+      let tblA = a;
+      let tblB = b;
+      const sheetSel = $('sheetSelect');
+      if (a.kind === 'workbook' || b.kind === 'workbook') {
+        const sheetsA = a.kind === 'workbook' ? a.sheets : [{ name: 'Sheet1', ...a }];
+        const sheetsB = b.kind === 'workbook' ? b.sheets : [{ name: 'Sheet1', ...b }];
+        const names = [...new Set([...sheetsA.map(s => s.name), ...sheetsB.map(s => s.name)])];
+        if (!state.selectedSheet || !names.includes(state.selectedSheet)) state.selectedSheet = names[0];
+        sheetSel.innerHTML = names.map(n => `<option value="${C.escapeHtml(n)}">${C.escapeHtml(n)}</option>`).join('');
+        sheetSel.value = state.selectedSheet;
+        $('sheetLabel').classList.remove('hidden');
+        tblA = sheetsA.find(s => s.name === state.selectedSheet) || { headers: [], rows: [], formulas: [], sheetRows: [] };
+        tblB = sheetsB.find(s => s.name === state.selectedSheet) || { headers: [], rows: [], formulas: [], sheetRows: [] };
+      } else {
+        $('sheetLabel').classList.add('hidden');
+      }
+
+      result = C.diffTables(tblA, tblB, { keyColumn: state.selectedKey });
+      const keySel = $('keySelect');
+      const common = result.commonColumns;
+      const opts = ['<option value="__ROW_INDEX__">Row Order (Positional)</option>']
+        .concat(common.map(c => `<option value="${C.escapeHtml(c)}">${C.escapeHtml(c)}${c === result.recommendedKey ? ' (Recommended)' : ''}</option>`));
+      keySel.innerHTML = opts.join('');
+      keySel.value = result.keyColumn;
+      $('keyLabel').classList.remove('hidden');
+      $('btnToggleView').classList.add('hidden');
+    } else {
+      const docA = a.kind === 'document' ? a.text : $('textA').value;
+      const docB = b.kind === 'document' ? b.text : $('textB').value;
+      result = C.diffDocuments(docA, docB);
+      $('sheetLabel').classList.add('hidden');
+      $('keyLabel').classList.add('hidden');
+      $('btnToggleView').classList.remove('hidden');
+    }
+
+    state.lastResult = { result, meta: { beforeName: a.name, afterName: b.name } };
+    state.activeFilter = 'ALL';
+    renderResults();
+  }
+
+  function renderResults() {
+    const bundle = state.lastResult;
+    if (!bundle) return;
+    const r = bundle.result;
+    $('resultsSection').classList.remove('hidden');
+
+    // KPIs
+    const kpis = [
+      { label: 'Total Changes', val: r.totalChanges, cls: '' },
+      { label: 'High-Risk Flags', val: r.highRiskCount, cls: r.highRiskCount > 0 ? 'danger' : '' },
+      { label: 'Modified', val: r.modifiedCount, cls: '' },
+      { label: 'Added / Removed', val: r.addedCount + ' / ' + r.removedCount, cls: '' },
+    ];
+    if (r.mode === 'table') {
+      kpis.push({ label: 'Reordered Rows', val: r.reorderedRows, cls: '' });
+      kpis.push({ label: 'Formula Changes', val: r.formulaChanges, cls: r.formulaChanges > 0 ? 'danger' : '' });
+    } else {
+      kpis.push({ label: 'Unchanged Blocks', val: r.unchangedParagraphs, cls: '' });
+    }
+    $('kpiRow').innerHTML = kpis.map(k => `<div class="kpi ${k.cls}"><span>${k.label}</span><b>${k.val}</b></div>`).join('');
+
+    // Alert banners
+    const banners = [];
+    if (r.mode === 'table') {
+      if (r.equalSumTraps.length) {
+        for (const t of r.equalSumTraps) {
+          banners.push(`<div class="banner warn"><strong>Equal-Total Swap Alert:</strong> Column <code>${C.escapeHtml(t.column)}</code> kept the exact same sum (<strong>${t.sum}</strong>) even though <strong>${t.changedCells}</strong> cells changed. Summary totals alone would hide this edit.</div>`);
+        }
+      }
+      if (r.duplicateKeysA.length || r.duplicateKeysB.length) {
+        banners.push(`<div class="banner warn"><strong>Duplicate Key Warning:</strong> Repeated keys detected (Before: ${C.escapeHtml(r.duplicateKeysA.join(', ') || 'none')}; After: ${C.escapeHtml(r.duplicateKeysB.join(', ') || 'none')}). DeltaBrief preserved duplicate occurrences instead of silently overwriting rows.</div>`);
+      }
+      if (r.addedColumns.length || r.removedColumns.length) {
+        banners.push(`<div class="banner info"><strong>Schema Drift:</strong> Added columns: ${C.escapeHtml(r.addedColumns.join(', ') || 'none')} &bull; Removed columns: ${C.escapeHtml(r.removedColumns.join(', ') || 'none')}</div>`);
+      }
+    }
+    $('alertBanners').innerHTML = banners.join('');
+
+    // Filters
+    const filterItems = [
+      { id: 'ALL', label: 'All (' + r.totalChanges + ')' },
+      { id: 'HIGH', label: 'High Risk (' + r.highRiskCount + ')' },
+    ];
+    for (const [code, cnt] of Object.entries(r.riskCounts)) {
+      filterItems.push({ id: code, label: code + ' (' + cnt + ')' });
+    }
+    $('filterRow').innerHTML = filterItems.map(f =>
+      `<button type="button" class="filter-btn ${state.activeFilter === f.id ? 'active' : ''}" data-filter="${C.escapeHtml(f.id)}">${C.escapeHtml(f.label)}</button>`
+    ).join('');
+    $('filterRow').querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeFilter = btn.dataset.filter;
+        renderResults();
+      });
+    });
+
+    // Filter changes
+    const filtered = r.changes.filter(ch => {
+      if (state.activeFilter === 'ALL') return true;
+      if (state.activeFilter === 'HIGH') return ch.highRisk;
+      return ch.risks.some(rf => rf.code === state.activeFilter);
+    });
+
+    const visible = PREVIEW_MODE ? filtered.slice(0, PREVIEW_LIMIT) : filtered;
+    const hiddenCount = filtered.length - visible.length;
+
+    if (visible.length === 0) {
+      $('changeList').innerHTML = '<div class="card">No changes match the active filter.</div>';
+    } else if (r.mode === 'document') {
+      $('changeList').innerHTML = visible.map(ch => {
+        const kindCls = ch.kind === 'added' ? 'tag-add' : (ch.kind === 'removed' ? 'tag-rem' : 'tag-mod');
+        const badges = [...new Set(ch.risks.map(x => x.code + ':' + x.severity))].map(pair => {
+          const [code, sev] = pair.split(':');
+          return `<span class="tag ${sev === 'HIGH' ? 'tag-risk' : 'tag-med'}">${C.escapeHtml(code)}</span>`;
+        }).join(' ');
+        let body = '';
+        if (state.sideBySide) {
+          body = `<div class="side-grid"><div class="side-box"><strong>Before</strong><br>${C.escapeHtml(ch.before || '(none)')}</div><div class="side-box"><strong>After</strong><br>${C.escapeHtml(ch.after || '(none)')}</div></div>`;
+        } else {
+          const inline = ch.wordOps.map(op => {
+            if (op.type === 'equal') return C.escapeHtml(op.value);
+            if (op.type === 'delete') return `<del>${C.escapeHtml(op.value)}</del>`;
+            return `<ins>${C.escapeHtml(op.value)}</ins>`;
+          }).join('');
+          body = `<div class="diff-body">${inline}</div>`;
+        }
+        return `<article class="change-card ${ch.highRisk ? 'hi' : ''}"><div class="change-head"><div><span class="tag ${kindCls}">#${ch.id} ${C.escapeHtml(ch.kind)}</span></div><div>${badges}</div></div>${body}</article>`;
+      }).join('');
+    } else {
+      $('changeList').innerHTML = visible.map(ch => {
+        const kindCls = ch.kind === 'added_row' ? 'tag-add' : (ch.kind === 'removed_row' ? 'tag-rem' : 'tag-mod');
+        const badges = [...new Set(ch.risks.map(x => x.code + ':' + x.severity))].map(pair => {
+          const [code, sev] = pair.split(':');
+          return `<span class="tag ${sev === 'HIGH' ? 'tag-risk' : 'tag-med'}">${C.escapeHtml(code)}</span>`;
+        }).join(' ');
+        const moveTxt = ch.moved ? ` (moved row ${ch.beforeRow} &rarr; ${ch.afterRow})` : '';
+        let body = '';
+        if (ch.kind === 'modified_row') {
+          const rows = ch.cells.map(c => {
+            const delta = c.numericDelta !== null ? `<strong>${c.numericDelta >= 0 ? '+' : ''}${c.numericDelta}</strong>` : '&mdash;';
+            const form = c.formulaChanged ? `<code>${C.escapeHtml(c.beforeFormula || '(value)')}</code> &rarr; <code>${C.escapeHtml(c.afterFormula || '(value)')}</code>` : '&mdash;';
+            return `<tr><td><strong>${C.escapeHtml(c.column)}</strong></td><td><del>${C.escapeHtml(c.before)}</del></td><td><ins>${C.escapeHtml(c.after)}</ins></td><td>${delta}</td><td>${form}</td></tr>`;
+          }).join('');
+          body = `<table class="diff-tbl"><thead><tr><th>Column</th><th>Before</th><th>After</th><th>Delta</th><th>Formula</th></tr></thead><tbody>${rows}</tbody></table>`;
+        } else {
+          const pairs = Object.entries(ch.rowData || {}).map(([k, v]) => `<strong>${C.escapeHtml(k)}:</strong> ${C.escapeHtml(v)}`).join(' &bull; ');
+          body = `<div class="diff-body">${pairs}</div>`;
+        }
+        return `<article class="change-card ${ch.highRisk ? 'hi' : ''}"><div class="change-head"><div><span class="tag ${kindCls}">#${ch.id} ${C.escapeHtml(ch.kind.replace('_', ' '))}</span> <strong>${C.escapeHtml(ch.key)}</strong>${moveTxt}</div><div>${badges}</div></div>${body}</article>`;
+      }).join('');
+    }
+
+    const upBox = $('upgradeBox');
+    if (PREVIEW_MODE) {
+      upBox.classList.remove('hidden');
+      $('upgradeMsg').textContent = hiddenCount > 0
+        ? `Free Preview displayed 5 of ${filtered.length} matching changes (${hiddenCount} more hidden). Full Offline Edition ($7 one-time) unlocks unlimited rows/changes plus printable Audit HTML, Markdown, and CSV exports.`
+        : `Free Preview displays up to 5 changes and full Risk Radar alerts. Full Offline Edition ($7 one-time) unlocks unlimited rows/changes plus printable Audit HTML, Markdown, and CSV exports.`;
+    } else {
+      upBox.classList.add('hidden');
+    }
+  }
+
+  function downloadFile(filename, content, mime) {
+    if (PREVIEW_MODE) {
+      $('upgradeBox').classList.remove('hidden');
+      $('upgradeBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Wire controls
+  wireFileBox('A');
+  wireFileBox('B');
+  $('btnRun').addEventListener('click', runAudit);
+  $('sheetSelect').addEventListener('change', e => { state.selectedSheet = e.target.value; state.selectedKey = null; runAudit(); });
+  $('keySelect').addEventListener('change', e => { state.selectedKey = e.target.value; runAudit(); });
+  $('btnToggleView').addEventListener('click', () => {
+    state.sideBySide = !state.sideBySide;
+    $('btnToggleView').textContent = state.sideBySide ? 'View: Side-by-Side' : 'View: Inline Redline';
+    renderResults();
+  });
+
+  $('btnExpHtml').addEventListener('click', () => {
+    if (!state.lastResult) return;
+    downloadFile('deltabrief-audit.html', C.exportAuditHtml(state.lastResult.result, state.lastResult.meta), 'text/html;charset=utf-8');
+  });
+  $('btnExpMd').addEventListener('click', () => {
+    if (!state.lastResult) return;
+    downloadFile('deltabrief-audit.md', C.exportMarkdown(state.lastResult.result, state.lastResult.meta), 'text/markdown;charset=utf-8');
+  });
+  $('btnExpCsv').addEventListener('click', () => {
+    if (!state.lastResult) return;
+    downloadFile('deltabrief-audit.csv', C.exportCsv(state.lastResult.result), 'text/csv;charset=utf-8');
+  });
+
+  $('btnClear').addEventListener('click', () => {
+    state.sourceA = null; state.sourceB = null; state.lastResult = null;
+    state.selectedSheet = null; state.selectedKey = null;
+    $('fileA').value = ''; $('fileB').value = '';
+    $('textA').value = ''; $('textB').value = '';
+    $('metaA').textContent = 'Paste text or choose file';
+    $('metaB').textContent = 'Paste text or choose file';
+    $('resultsSection').classList.add('hidden');
+    showError('');
+  });
+
+  // Built-in realistic demos (6+ changes so Preview limit is visibly exercised)
+  $('btnDemoContract').addEventListener('click', () => {
+    state.sourceA = null; state.sourceB = null;
+    $('metaA').textContent = 'Demo: Client-MSA-v1.txt';
+    $('metaB').textContent = 'Demo: Client-MSA-AI-Polish.txt';
+    $('textA').value = [
+      '1. Scope: Consultant will deliver the analytics migration by 2026-12-31 for a fixed fee of $18,000 USD.',
+      '2. Payment Terms: Invoices are payable Net 30 with a 2% late fee after 14 days.',
+      '3. Renewal: This agreement shall not auto-renew without written approval sent to legal@northstar.com.',
+      '4. Liability: Total liability under this agreement is capped at 100% of fees paid.',
+      '5. Refunds: Unused milestone retainers are refundable within 15 business days of termination.',
+      '6. IP Rights: Client receives a non-exclusive license to pre-existing toolkit modules (Codebase REF-402).',
+      '7. Confidentiality: Both parties will protect non-public business data for 3 years.'
+    ].join('\n\n');
+    $('textB').value = [
+      '1. Scope: Consultant will deliver the analytics migration by 2026-12-15 for a fixed fee of $21,500 USD.',
+      '2. Payment Terms: Invoices are payable Net 60 with a 5% late fee after 7 days.',
+      '3. Renewal: This agreement shall automatically renew unless written notice is sent to ops@northstar-holdings.io.',
+      '4. Liability: Total liability under this agreement is uncapped for indirect damages.',
+      '5. Refunds: Unused milestone retainers are non-refundable upon termination.',
+      '6. IP Rights: Client receives an exclusive license to pre-existing toolkit modules (Codebase REF-409).',
+      '7. Confidentiality: Both parties will protect non-public business data for 3 years.'
+    ].join('\n\n');
+    runAudit();
+  });
+
+  $('btnDemoSheet').addEventListener('click', () => {
+    state.sourceA = null; state.sourceB = null; state.selectedKey = null;
+    $('metaA').textContent = 'Demo: Q4-Budget-Before.csv';
+    $('metaB').textContent = 'Demo: Q4-Budget-After.csv';
+    $('textA').value = [
+      'SKU,Owner,Region,Amount,Status',
+      'SKU-101,Alice,West,$1200,Approved',
+      'SKU-102,Bob,East,$800,Approved',
+      'SKU-103,Cara,North,$500,Approved',
+      'SKU-104,Dan,South,$900,Approved',
+      'SKU-105,Eva,West,$600,Approved',
+      'SKU-106,Finn,East,$400,Pending',
+      'SKU-107,Gina,North,$300,Approved'
+    ].join('\n');
+    $('textB').value = [
+      'SKU,Owner,Region,Amount,Status',
+      'SKU-107,Gina,North,$300,Approved',
+      'SKU-101,Alice,West,$1500,Approved',
+      'SKU-102,Bob,East,$500,Approved',
+      'SKU-103,Cara,North,$550,Hold',
+      'SKU-104,Dan,South,$850,Approved',
+      'SKU-105,Eva,West,$600,Cancelled',
+      'SKU-106,Finn,East,$400,Approved',
+      'SKU-108,Hank,South,$250,New'
+    ].join('\n');
+    runAudit();
+  });
+})();
+</script>
+
+<script id="launchConfigScript">
+(function () {
+  'use strict';
+  const LAUNCH_CONFIG = /*LAUNCH_CONFIG_START*/{
+    "gumroadUrl": "",
+    "solanaCheckoutUrl": "",
+    "solanaAddress": "",
+    "supportEmail": "",
+    "priceUsd": 7,
+    "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "solanaQrSvg": ""
+  }/*LAUNCH_CONFIG_END*/;
+
+  const $ = id => document.getElementById(id);
+  const gBtn = $('btnBuyGumroad');
+  const upG = $('upGumroad');
+  if (LAUNCH_CONFIG.gumroadUrl) {
+    gBtn.href = LAUNCH_CONFIG.gumroadUrl;
+    gBtn.textContent = 'Buy on Gumroad — $' + LAUNCH_CONFIG.priceUsd + ' One-Time';
+    gBtn.classList.remove('disabled');
+    upG.href = LAUNCH_CONFIG.gumroadUrl;
+    upG.target = '_blank';
+    upG.rel = 'noopener';
+  }
+
+  const solBtn = $('btnBuySolana');
+  const upS = $('upSolana');
+  const solPending = $('solPendingNote');
+  const solActive = $('solActiveBox');
+  const solAddrText = $('solAddrText');
+  const solFulfill = $('solFulfillNote');
+  if (LAUNCH_CONFIG.solanaCheckoutUrl || LAUNCH_CONFIG.solanaAddress) {
+    solPending.classList.add('hidden');
+    solActive.classList.remove('hidden');
+    const solPayUri = LAUNCH_CONFIG.solanaAddress
+      ? 'solana:' + encodeURIComponent(LAUNCH_CONFIG.solanaAddress)
+        + '?amount=' + encodeURIComponent(String(LAUNCH_CONFIG.priceUsd))
+        + '&spl-token=' + encodeURIComponent(LAUNCH_CONFIG.usdcMint)
+        + '&label=DeltaBrief&message=DeltaBrief%20Full%20Edition'
+      : '';
+    const href = LAUNCH_CONFIG.solanaCheckoutUrl || solPayUri;
+    solBtn.href = href;
+    upS.href = href;
+    if (LAUNCH_CONFIG.solanaCheckoutUrl) {
+      solBtn.textContent = 'Pay $' + LAUNCH_CONFIG.priceUsd + ' USDC (Instant Checkout)';
+      solAddrText.textContent = LAUNCH_CONFIG.solanaAddress
+        ? 'Direct Solana USDC address: ' + LAUNCH_CONFIG.solanaAddress
+        : 'Checkout URL: ' + LAUNCH_CONFIG.solanaCheckoutUrl;
+      solFulfill.textContent = 'Instant download link delivered automatically after on-chain confirmation.';
+    } else {
+      solBtn.textContent = 'Open in Solana Pay Wallet ($' + LAUNCH_CONFIG.priceUsd + ' USDC)';
+      solAddrText.textContent = LAUNCH_CONFIG.solanaAddress;
+      solFulfill.textContent = LAUNCH_CONFIG.supportEmail
+        ? 'Send ' + LAUNCH_CONFIG.priceUsd + ' USDC (Solana) and email your transaction signature to ' + LAUNCH_CONFIG.supportEmail + ' to receive DeltaBrief-Package.zip.'
+        : 'Send ' + LAUNCH_CONFIG.priceUsd + ' USDC on Solana and reply with your transaction signature for DeltaBrief-Package.zip.';
+    }
+    if (LAUNCH_CONFIG.solanaQrSvg) {
+      $('solQrSvg').innerHTML = LAUNCH_CONFIG.solanaQrSvg;
+      $('solQrWrap').classList.remove('hidden');
+    }
+    const copyBtn = $('btnCopySolAddr');
+    if (LAUNCH_CONFIG.solanaAddress) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(LAUNCH_CONFIG.solanaAddress);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = 'Copy Address'; }, 1500);
+        } catch (_) {
+          copyBtn.textContent = 'Copy manually below';
+        }
+      });
+    } else {
+      copyBtn.classList.add('hidden');
+    }
+  }
+})();
+</script>
+</body>
+</html>
