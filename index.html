@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none';">
-<meta name="description" content="100% offline, zero-upload before/after change auditor for DOCX, XLSX, CSV, Markdown, and text. Catch silent AI edits, polarity flips, Excel formula overwrites, and equal-total swaps.">
+<meta name="description" content="Zero-upload, browser-local before/after change auditor for selectable-text PDF, DOCX, XLSX, CSV, Markdown, and text. Catch silent AI edits, polarity flips, Excel formula overwrites, and equal-total swaps.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DeltaBrief — Offline Before/After Change Auditor">
 <meta property="og:description" content="Audit PDF, DOCX, XLSX, CSV, and Markdown changes locally in your browser with zero uploads (connect-src 'none'). Try free; $7 one-time full offline edition.">
@@ -239,7 +239,7 @@ table.diff-tbl th { background: #f1f5f9; }
     <div class="buy-grid">
       <div class="buy-card">
         <h3>Option 1: Card / PayPal (Gumroad)</h3>
-        <p>Instant download of <code>DeltaBrief-Package.zip</code> (permanent single-file <code>DeltaBrief-Full.html</code> + quick-start guide + sample DOCX/XLSX/CSV files).</p>
+        <p>Download of <code>DeltaBrief-Package.zip</code> (permanent single-file <code>DeltaBrief-Full.html</code> + quick-start guide + sample PDF/DOCX/XLSX/CSV files).</p>
         <a id="btnBuyGumroad" class="btn-link primary disabled" href="#checkout" target="_blank" rel="noopener">Gumroad link pending launch wiring</a>
       </div>
       <div class="buy-card">
@@ -274,6 +274,7 @@ table.diff-tbl th { background: #f1f5f9; }
           <tr><td>Pricing</td><td>$7 one-time permanent file</td><td>$9 per 7-day pass</td><td>Free</td></tr>
         </tbody>
       </table>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">Third-party features and prices are approximate at time of writing; verify current details before purchasing.</p>
     </div></section>
 
   <footer class="note-foot">
@@ -367,11 +368,15 @@ table.diff-tbl th { background: #f1f5f9; }
     if (typeof DecompressionStream !== 'undefined') {
       const ds = new DecompressionStream('deflate-raw');
       const writer = ds.writable.getWriter();
-      writer.write(compressed);
-      writer.close();
-      const resp = new Response(ds.readable);
-      const ab = await resp.arrayBuffer();
-      return new Uint8Array(ab);
+      const writeP = writer.write(compressed).catch(() => {});
+      const closeP = writer.close().catch(() => {});
+      try {
+        const resp = new Response(ds.readable);
+        const ab = await resp.arrayBuffer();
+        return new Uint8Array(ab);
+      } finally {
+        await Promise.all([writeP, closeP]);
+      }
     }
     if (typeof require === 'function') {
       const zlib = require('zlib');
@@ -386,11 +391,15 @@ table.diff-tbl th { background: #f1f5f9; }
         try {
           const ds = new DecompressionStream(fmt);
           const writer = ds.writable.getWriter();
-          writer.write(compressed);
-          writer.close();
-          const resp = new Response(ds.readable);
-          const ab = await resp.arrayBuffer();
-          return new Uint8Array(ab);
+          const writeP = writer.write(compressed).catch(() => {});
+          const closeP = writer.close().catch(() => {});
+          try {
+            const resp = new Response(ds.readable);
+            const ab = await resp.arrayBuffer();
+            return new Uint8Array(ab);
+          } finally {
+            await Promise.all([writeP, closeP]);
+          }
         } catch (_) {
           // Try fallback format
         }
@@ -1832,31 +1841,80 @@ ${rowsHtml}
 
     // Scan PDF indirect objects in O(N)
     const objs = new Map();
+    const pendingLengths = [];
     const objRe = /(?:^|[\r\n])(\d+)\s+(\d+)\s+obj\b/g;
     let m;
     while ((m = objRe.exec(text)) !== null) {
       const id = parseInt(m[1], 10);
       const bodyStart = m.index + m[0].length;
-      const endObj = text.indexOf('endobj', bodyStart);
-      if (endObj < 0) break;
-      const rawObj = text.slice(bodyStart, endObj);
+      const endObjGuess = text.indexOf('endobj', bodyStart);
+      if (endObjGuess < 0) break;
+
+      // Locate a real `stream` keyword (followed by EOL) before the first endobj guess.
+      let stAbs = -1;
+      let scan = bodyStart;
+      while (scan < endObjGuess) {
+        const cand = text.indexOf('stream', scan);
+        if (cand < 0 || cand >= endObjGuess) break;
+        const after = text[cand + 6];
+        if (after === '\r' || after === '\n') { stAbs = cand; break; }
+        scan = cand + 6;
+      }
+
+      let dictText;
       let streamBytes = null;
-      let dictText = rawObj;
-      const stIdx = rawObj.indexOf('stream');
-      if (stIdx >= 0) {
-        let sStart = stIdx + 6;
-        if (rawObj[sStart] === '\r' && rawObj[sStart + 1] === '\n') sStart += 2;
-        else if (rawObj[sStart] === '\n') sStart += 1;
-        const eIdx = rawObj.lastIndexOf('endstream');
-        if (eIdx > sStart) {
-          dictText = rawObj.slice(0, stIdx);
-          let sEnd = eIdx;
-          while (sEnd > sStart && (rawObj[sEnd - 1] === '\n' || rawObj[sEnd - 1] === '\r')) sEnd--;
-          streamBytes = bytes.subarray(bodyStart + sStart, bodyStart + sEnd);
+      let nextIndex = endObjGuess + 6;
+      if (stAbs < 0) {
+        dictText = text.slice(bodyStart, endObjGuess);
+      } else {
+        dictText = text.slice(bodyStart, stAbs);
+        let dataStart = stAbs + 6;
+        if (text[dataStart] === '\r' && text[dataStart + 1] === '\n') dataStart += 2;
+        else if (text[dataStart] === '\n') dataStart += 1;
+        const endStreamAbs = text.indexOf('endstream', dataStart);
+        if (endStreamAbs >= 0) {
+          const lm = dictText.match(/\/Length\s+(?:(\d+)\s+(\d+)\s+R|(\d+))/);
+          const isIndirect = !!(lm && lm[1] !== undefined);
+          const directLen = lm && !isIndirect ? parseInt(lm[3], 10) : null;
+          if (lm && !isIndirect && Number.isFinite(directLen) && directLen >= 0 &&
+              dataStart + directLen <= bytes.length && dataStart + directLen <= endStreamAbs) {
+            // Honor exact /Length: compressed data may legitimately end in 0x0A/0x0D.
+            streamBytes = bytes.subarray(dataStart, dataStart + directLen);
+          } else {
+            // Fallback: trim only the single EOL immediately before endstream.
+            let dataEnd = endStreamAbs;
+            if (dataEnd > dataStart && bytes[dataEnd - 1] === 10) {
+              dataEnd--;
+              if (dataEnd > dataStart && bytes[dataEnd - 1] === 13) dataEnd--;
+            } else if (dataEnd > dataStart && bytes[dataEnd - 1] === 13) {
+              dataEnd--;
+            }
+            streamBytes = bytes.subarray(dataStart, dataEnd);
+            if (isIndirect) {
+              pendingLengths.push({ id, dataStart, endStreamAbs, lenRef: parseInt(lm[1], 10) });
+            }
+          }
+          const afterObj = text.indexOf('endobj', endStreamAbs + 9);
+          if (afterObj >= 0) nextIndex = afterObj + 6;
         }
       }
-      objs.set(id, { id, dict: dictText, streamBytes });
-      objRe.lastIndex = endObj + 6;
+      const record = { id, dict: dictText, streamBytes };
+      objs.set(id, record);
+      if (pendingLengths.length && pendingLengths[pendingLengths.length - 1].id === id) {
+        pendingLengths[pendingLengths.length - 1].record = record;
+      }
+      objRe.lastIndex = nextIndex;
+    }
+
+    // Resolve indirect /Length references once all objects are known
+    for (const p of pendingLengths) {
+      const lenObj = objs.get(p.lenRef);
+      const lm = lenObj && lenObj.dict.match(/\d+/);
+      const len = lm ? parseInt(lm[0], 10) : NaN;
+      if (Number.isFinite(len) && len >= 0 &&
+          p.dataStart + len <= bytes.length && p.dataStart + len <= p.endStreamAbs) {
+        p.record.streamBytes = bytes.subarray(p.dataStart, p.dataStart + len);
+      }
     }
 
     // Unpack PDF 1.5+ compressed object streams (/Type /ObjStm) used by Word, Google Docs, and Acrobat
@@ -2581,11 +2639,11 @@ ${rowsHtml}
     solBtn.href = href;
     upS.href = href;
     if (LAUNCH_CONFIG.solanaCheckoutUrl) {
-      solBtn.textContent = 'Pay $' + LAUNCH_CONFIG.priceUsd + ' USDC (Instant Checkout)';
+      solBtn.textContent = 'Pay $' + LAUNCH_CONFIG.priceUsd + ' USDC on Solana';
       solAddrText.textContent = LAUNCH_CONFIG.solanaAddress
         ? 'Direct Solana USDC address: ' + LAUNCH_CONFIG.solanaAddress
         : 'Checkout URL: ' + LAUNCH_CONFIG.solanaCheckoutUrl;
-      solFulfill.textContent = 'Instant download link delivered automatically after on-chain confirmation.';
+      solFulfill.textContent = 'Checkout opens in a new tab. Save your receipt or Solana transaction signature for fulfillment.';
     } else {
       solBtn.textContent = 'Open in Solana Pay Wallet ($' + LAUNCH_CONFIG.priceUsd + ' USDC)';
       solAddrText.textContent = LAUNCH_CONFIG.solanaAddress;
